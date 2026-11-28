@@ -320,6 +320,11 @@ tp_fish_new:
 ; which is never 0, instead of double_on, so a running torpedo always
 ; may hand over to the second slot. A bubble meanwhile changes nothing
 ; but its cell on row 1. Corrupts: AF, DE, HL
+; (Not the soak: in the gap below the stack's room, TRIGON_PB, main.asm,
+; as the cold block is full.)
+    IFDEF TRIGON_PB
+        GAPBUF
+    ENDIF
 tp_belt_level:
         ld a,(level_n)
         cp CFG_ENDING_LEVEL + 1
@@ -346,6 +351,9 @@ tp_belt_level:
         ld a,1
         ld (tp_force),a
         ret
+    IFDEF TRIGON_PB
+        GAP_COLD
+    ENDIF
 
     IFDEF POWERUPS
 ;------------------------------------------------------------------------------
@@ -886,9 +894,16 @@ level_tab:
 level_end:
 LEVEL_COUNT_ROWS equ level_rows
 
-; The level codes and the key map (codes.asm).
+; The level codes and the key map (codes.asm), and the end of the game
+; (TRIGON_END): read on the menu, or run once, so (but in the soak) in
+; the printer buffer (TRIGON_PB, main.asm).
+    IFDEF TRIGON_PB
+        COLD
+        PBUF
+    ENDIF
         LEVEL_CODES
-
-
-; The end of the game (TRIGON_END).
         INCLUDE "ending.asm"
+    IFDEF TRIGON_PB
+        PB_COLD
+        HOT
+    ENDIF

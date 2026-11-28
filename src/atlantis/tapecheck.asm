@@ -8,6 +8,7 @@
 ;   row 3   the data's
 ;   row 4   frames to unpack the screen, frames to unpack the game
 ;   row 5   the UDG block's
+;   row 6   Trigon: its staged code (build/trigon-pb.bin)
 ; then stop. The screen is summed before anything is printed on it.
 ; The sums of build/*.bin and gfx/loading.scr must match (docs/MEMORY.md).
 ;==============================================================================
@@ -38,7 +39,11 @@ check:
         push de
         ld hl,ATTRS
         ld de,ATTRS + 1
+    IFDEF TRIGON
+        ld bc,7 * 32 - 1        ; and row 6, the staged code's
+    ELSE
         ld bc,6 * 32 - 1
+    ENDIF
         ld (hl),$47
         ldir
         pop de
@@ -66,6 +71,13 @@ check:
         call sum
         ld b,5
         call print_pair
+    IFDEF TRIGON
+        ld hl,STAGE_SRC         ; row 6: the staged code, as go left it
+        ld bc,STAGE_LEN         ; (build/trigon-pb.bin's sums)
+        call sum
+        ld b,6
+        call print_pair
+    ENDIF
         ld a,4                  ; green border: done
         out ($FE),a
 .stop:  halt

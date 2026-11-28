@@ -130,13 +130,13 @@ unpack-check: $(TAP)
 trigon: $(TRI_TAP) $(TRI_SNA)
 
 TRI_BLOCKS := build/trigon-cold.bin build/trigon-code.bin build/trigon-data.bin build/trigon-udg.bin
-$(TRI_SNA) $(TRI_BLOCKS) build/trigon.exp build/trigon-plain.tap &: $(TRI_SRC) $(TRI_GFX) gfx/trigon/loading.scr | build
+$(TRI_SNA) $(TRI_BLOCKS) build/trigon-pb.bin build/trigon.exp build/trigon-plain.tap &: $(TRI_SRC) $(TRI_GFX) gfx/trigon/loading.scr | build
 	$(ASM) --nologo --fullpath=off --lst=build/trigon.lst --sym=build/trigon.sym --exp=build/trigon.exp src/trigon/main.asm
 
 build/trigon-loading.zx0: gfx/trigon/loading.scr $(ZX0)
 	$(ZX0) -f $< $@ >/dev/null
 
-$(TRI_TAP): src/atlantis/tape.asm src/atlantis/tapecheck.asm tools/dzx0_standard.asm build/trigon.exp build/trigon-loading.zx0 $(TRI_BLOCKS:.bin=.zx0) build/trigon-code.delta
+$(TRI_TAP): src/atlantis/tape.asm src/atlantis/tapecheck.asm tools/dzx0_standard.asm build/trigon.exp build/trigon-pb.bin build/trigon-loading.zx0 $(TRI_BLOCKS:.bin=.zx0) build/trigon-code.delta
 	$(ASM) --nologo --fullpath=off -DTRIGON -DCODE_DELTA=$$(cat build/trigon-code.delta) src/atlantis/tape.asm
 
 unpack-check-trigon: $(TRI_TAP)

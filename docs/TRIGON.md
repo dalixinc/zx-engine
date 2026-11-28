@@ -100,7 +100,9 @@ everything dimmer, as the bright bit belongs to the whole cell).
 ## The levels
 
 Twenty levels, each its own fight, then the end. Each is a step on from
-the last. Levels 1 to 10 use the movements Atlantis built; 11 to 20 add
+the last. They are shorter than they were, the early ones most, as
+Atlantis's are, and the same progress bar fills along the top row,
+after the word DONE, in each level's border colour. Levels 1 to 10 use the movements Atlantis built; 11 to 20 add
 new ones (`CFG_LEVELS` and
 `TB_TABLE` in `src/trigon/config.asm`):
 
@@ -325,6 +327,22 @@ run-time room in the table is what is left, and each build DISPLAYs it.
 Trigon's level tables, level codes, belts and ending then moved into its
 hot code (the end of `src/trigon/theme.asm`), giving its data and cold
 blocks room for more levels.
+
+By 0.9.03 Trigon was full (hot 1, cold 0, data 0), and Atlantis's
+progress bar needed about 310 bytes more. Two spare places made room,
+neither of which the tape can load straight into, so their bytes travel
+in the seabed's buffers and start-up copies them up (`TRIGON_PB`,
+`src/atlantis/main.asm`; the packed tape's loader puts them there first):
+
+- **The printer buffer** (`$5B00`, 256 bytes; [MEMORY.md](MEMORY.md)):
+  the level codes and the ending, read on the menu or run once
+  (230 bytes).
+- **The gap below the stack's room** (from `$FCD0`, 173 bytes): the
+  bar's once-a-level work and the belt's (160 bytes). Not contended, so
+  it could hold anything.
+
+That left hot 46, cold 10, data 0, the printer buffer 26 and the gap 13.
+The attract demo stays.
 
 ## The Lance laser
 

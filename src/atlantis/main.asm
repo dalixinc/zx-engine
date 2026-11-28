@@ -109,12 +109,18 @@
         DEFINE O2_PILL
     ENDIF
     ENDIF
-        ; The level's progress bar on row 0 (bar.asm): Atlantis only,
-        ; and not the soak, whose script checks row 0 is plain water (the
-        ; stat line's row in test builds). The measurements run it.
-    IFNDEF TRIGON
+        ; The level's progress bar on row 0 (bar.asm): not the soak,
+        ; whose script checks row 0 is plain water (the stat line's row
+        ; in test builds). The measurements run it. Trigon's is in the
+        ; spare RAM it found for it (TRIGON_PB, below).
     IFNDEF SOAK
         DEFINE PROGRESS_BAR
+    ENDIF
+        ; Trigon (not its soak) also runs code from the printer buffer
+        ; and from the gap below the stack's room (PBUF, GAPBUF, below).
+    IFDEF TRIGON
+    IFNDEF SOAK
+        DEFINE TRIGON_PB
     ENDIF
     ENDIF
         ; Play stops while a level's banner is up (freeze.asm): Atlantis
@@ -214,6 +220,50 @@ cold_ptr = $
         ORG hot_ptr
         ENDM
 
+    IFDEF TRIGON_PB
+        ; Trigon is full, so two more places hold its code (docs/MEMORY.md).
+        ; Neither can come straight from the tape, so their bytes are
+        ; assembled in the seabed's buffers (STAGE_SRC), which are built
+        ; later, and boot copies them up once IM2 is set; the packed
+        ; tape's go puts them there first (tape.asm). From COLD only:
+        ;   PBUF ... PB_COLD     the printer buffer, $5B00 (256 bytes):
+        ;       contended, as the cold block, so for what runs once a
+        ;       level or less. A 128 in 128 BASIC keeps its paging code
+        ;       there while it loads, so the tape cannot load it.
+        ;   GAPBUF ... GAP_COLD  GAP_RUN, the gap between the power-ups'
+        ;       pictures and the stack's room: not contended, so for
+        ;       anything. The tape's second block covers it as it loads.
+PB_RUN          equ $5B00
+GAP_RUN         equ POWER_PICS_END
+STAGE_SRC       equ SCROLL_BASE             ; the printer buffer's bytes,
+GAP_SRC         equ STAGE_SRC + 256         ; then the gap's
+pb_lpos = PB_RUN
+gap_lpos = GAP_RUN
+        MACRO PBUF
+cold_ptr = $
+        ORG STAGE_SRC + pb_lpos - PB_RUN
+        DISP pb_lpos
+        ENDM
+
+        MACRO PB_COLD
+pb_lpos = $
+        ENT
+        ORG cold_ptr
+        ENDM
+
+        MACRO GAPBUF
+cold_ptr = $
+        ORG GAP_SRC + gap_lpos - GAP_RUN
+        DISP gap_lpos
+        ENDM
+
+        MACRO GAP_COLD
+gap_lpos = $
+        ENT
+        ORG cold_ptr
+        ENDM
+    ENDIF
+
         ORG CODE_START
 code_start:
 
@@ -234,6 +284,16 @@ boot:
         ld (hl),0
         ldir
         call im2_init
+    IFDEF TRIGON_PB
+        ld hl,STAGE_SRC         ; the printer buffer's code and the
+        ld de,PB_RUN            ; gap's, now that the ROM's paging code
+        ld bc,PB_LEN            ; is not needed (PBUF, GAPBUF, above)
+        ldir
+        ld hl,GAP_SRC
+        ld de,GAP_RUN
+        ld bc,GAP_LEN
+        ldir
+    ENDIF
         call build_row_table
         call slope_build        ; the seabed's sloped tops (scroll.asm)
         call preshift_all       ; the diver's, the fish's and the bombs' shifted pictures
@@ -1261,7 +1321,9 @@ data_start:
     ENDIF
     ENDIF
     IFDEF PROGRESS_BAR
+    IFNDEF TRIGON_PB
         BAR_CODE                ; row 1's level progress bar (bar.asm)
+    ENDIF
     ENDIF
     IFDEF BANNER_FREEZE
         FREEZE_CODE             ; play stops under a level's banner (freeze.asm)
@@ -1311,6 +1373,16 @@ DATA_LENGTH     equ data_end - data_start
         ; block, before the instructions.
 cold_end        equ cold_ptr
 COLD_LENGTH     equ cold_end - COLD_START
+    IFDEF TRIGON_PB
+PB_LEN          equ pb_lpos - PB_RUN
+GAP_LEN         equ gap_lpos - GAP_RUN
+STAGE_LEN       equ GAP_SRC + GAP_LEN - STAGE_SRC  ; what the tape carries
+        ASSERT PB_LEN >= 1 && PB_LEN <= 256, "the printer buffer holds 256 bytes"
+        ASSERT GAP_LEN >= 1 && GAP_RUN + GAP_LEN <= STACK_TOP - STACK_NEED, "the gap's code runs into the stack's room"
+        ASSERT STAGE_SRC + STAGE_LEN <= SCROLL_BUF_END, "the staged bytes would reach the run-time buffers"
+        DISPLAY "trigon printer buffer ", PB_LEN, " bytes, room ", 256 - PB_LEN
+        DISPLAY "trigon gap ", GAP_LEN, " bytes, room ", STACK_TOP - STACK_NEED - GAP_RUN - GAP_LEN
+    ENDIF
         DISPLAY "atlantis cold_end ", cold_end
 
         INCLUDE "bss.asm"       ; after the pictures: it needs their sizes

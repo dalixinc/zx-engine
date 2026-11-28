@@ -63,12 +63,16 @@ loading_screen:
         SAVETAP  "build/trigon-plain.tap", CODE, "trigon", loading_screen, 6912
         SAVETAP  "build/trigon-plain.tap", CODE, "trigonm", COLD_START, COLD_LENGTH
         SAVETAP  "build/trigon-plain.tap", CODE, "trigonc", code_start, CODE_LENGTH
-        SAVETAP  "build/trigon-plain.tap", CODE, "trigond", data_start, DATA_LENGTH
+        ; The data block runs on past the run-time buffers to the end
+        ; of the staged bytes, the printer buffer's and the gap's code
+        ; (TRIGON_PB, main.asm), which boot copies up.
+        SAVETAP  "build/trigon-plain.tap", CODE, "trigond", data_start, STAGE_SRC + STAGE_LEN - data_start
         SAVETAP  "build/trigon-plain.tap", CODE, "trigonu", udg_start, UDG_LENGTH
         SAVEBIN  "build/trigon-cold.bin", COLD_START, COLD_LENGTH
         SAVEBIN  "build/trigon-code.bin", code_start, CODE_LENGTH
         SAVEBIN  "build/trigon-data.bin", data_start, DATA_LENGTH
         SAVEBIN  "build/trigon-udg.bin", udg_start, UDG_LENGTH
+        SAVEBIN  "build/trigon-pb.bin", STAGE_SRC, STAGE_LEN   ; the staged code, not packed
         ; What tape.asm needs to know: --exp=build/trigon.exp
         EXPORT hot_top
         EXPORT data_top
@@ -79,6 +83,8 @@ loading_screen:
         EXPORT udg_start
         EXPORT udg_end
         EXPORT entry
+        EXPORT STAGE_SRC
+        EXPORT STAGE_LEN
         SAVESNA  "build/trigon.sna", entry
     ENDIF
     ENDIF
