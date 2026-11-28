@@ -103,6 +103,12 @@
     IFNDEF SOAK                 ; Finale: measurements have them too
         DEFINE POWERUPS
     ENDIF
+        ; The level's progress bar on row 0 (bar.asm, Atlantis's): not the
+        ; soak, whose script checks row 0 is plain water. The
+        ; measurements run it.
+    IFNDEF SOAK
+        DEFINE PROGRESS_BAR
+    ENDIF
         ; Finale: the double shot from level 2 and the Lance from level 3
         ; are given, not caught, so every build but the soak (level 1
         ; only, which has neither) has them, measurements too.
@@ -1153,6 +1159,9 @@ wheel_first:    db 0
         HOT
         INCLUDE "hit.asm"
         INCLUDE "score.asm"      ; before its macros are used
+    IFDEF PROGRESS_BAR
+        INCLUDE "bar.asm"        ; row 0's level progress bar (BAR_CODE, below)
+    ENDIF
         COLD
         INCLUDE "codes.asm"      ; before LEVEL_CODES is used
         HOT
@@ -1305,6 +1314,9 @@ data_start:
     ENDIF
     IFNDEF SOAK
         HUD_RATE_CODE           ; row 1's speed and carried bomb (score.asm)
+    ENDIF
+    IFDEF PROGRESS_BAR
+        BAR_CODE                ; row 0's level progress bar (bar.asm)
     ENDIF
     IFDEF CITY_SHOW
 city_pix_zx0:                   ; Erin's city, a whole screen, packed:

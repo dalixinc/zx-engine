@@ -42,6 +42,7 @@ version is `src/finale/VERSION`.
   the code Trigon's ending gives before level 1. The last code (typed,
   or the one GAME OVER showed) is offered on the code's line: Enter
   takes it, a letter starts a new one.
+- **Row 0:** DONE and the level's progress bar (`bar.asm`).
 - **Row 1:** the score, the level, the Lance's gauge, then a yellow
   bomb (the one he carries for the generator), the speed (50 or 25
   frames a second, as it changes), the special bomb he carries, if any,
@@ -178,7 +179,11 @@ Ten levels, each a little harder than the last, in two tables in
 `src/finale/config.asm` that go together row by row: `CFG_LEVELS` (the
 bomb's movement and haste, the silos' wait, the border) and
 `CFG_ED_LEVELS` (the divers: how many, how tough, their movements, how
-often they fire and how fast their shots fly).
+often they fire and how fast their shots fly). They are shorter than
+they were, the early ones most, as Atlantis's and Trigon's are, and the
+same progress bar fills along the top row, after the word DONE, in
+each level's border colour (`src/finale/bar.asm`, Atlantis's
+`bar.asm` with Finale's own `hud_dirty` bit, 5).
 
 | Level | What it brings |
 |---|---|

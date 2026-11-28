@@ -440,26 +440,26 @@ CFG_WHITE_INK       equ WHITE | SEA
         ;          points  gap min  gap max  haste  bomb    ink            bmove      hunt fmove          fspeed border        fish bomb missile
         ; 1, the opening fight: a quicker bob than before, and the diver
         ; drifts to you as well as crossing
-        LEVEL_ROW  240,    70,      150,     48,    BOMB_P, CFG_WHEEL_INK, MOVE_BOB,  0,   MOVE_STRAIGHT, 0,     BLUE,         1,   2,   10
+        LEVEL_ROW  120,    70,      150,     48,    BOMB_P, CFG_WHEEL_INK, MOVE_BOB,  0,   MOVE_STRAIGHT, 0,     BLUE,         1,   2,   10
         ; 2, the double shot: the bomb on the wave, the diver may stop to fire
-        LEVEL_ROW  280,    65,      140,     72,    BOMB_P, CFG_L2_INK,    MOVE_WAVE, 0,   MOVE_STRAIGHT, 0,     RED,          1,   2,   10
+        LEVEL_ROW  160,    65,      140,     72,    BOMB_P, CFG_L2_INK,    MOVE_WAVE, 0,   MOVE_STRAIGHT, 0,     RED,          1,   2,   10
         ; 3, the Lance: a red diver alone, the bomb hunting
-        LEVEL_ROW  320,    60,      130,     88,    BOMB_P, CFG_L3_INK,    MOVE_HOME, 64,  MOVE_STRAIGHT, 0,     MAGENTA,      1,   2,   10
+        LEVEL_ROW  215,    60,      130,     88,    BOMB_P, CFG_L3_INK,    MOVE_HOME, 64,  MOVE_STRAIGHT, 0,     MAGENTA,      1,   2,   10
         ; 4, two at once: a blue and a red
-        LEVEL_ROW  360,    55,      125,     104,   BOMB_P, CFG_GREEN_INK, MOVE_WAVE, 0,   MOVE_STRAIGHT, 0,     GREEN,        1,   2,   10
+        LEVEL_ROW  300,    55,      125,     104,   BOMB_P, CFG_GREEN_INK, MOVE_WAVE, 0,   MOVE_STRAIGHT, 0,     GREEN,        1,   2,   10
         ; 5, the divers dive at you; the bomb hunts harder
-        LEVEL_ROW  400,    50,      120,     120,   BOMB_P, CFG_L2_INK,    MOVE_HOME, 80,  MOVE_STRAIGHT, 0,     CYAN,         1,   2,   10
+        LEVEL_ROW  330,    50,      120,     120,   BOMB_P, CFG_L2_INK,    MOVE_HOME, 80,  MOVE_STRAIGHT, 0,     CYAN,         1,   2,   10
         ; 6, the silos open fire from below; blue divers take 3
-        LEVEL_ROW  440,    50,      120,     136,   BOMB_P, CFG_WHITE_INK, MOVE_WAVE, 0,   MOVE_STRAIGHT, 0,     YELLOW,       1,   3,   10
+        LEVEL_ROW  365,    50,      120,     136,   BOMB_P, CFG_WHITE_INK, MOVE_WAVE, 0,   MOVE_STRAIGHT, 0,     YELLOW,       1,   3,   10
         ; 7, red divers take 4; everything at once
-        LEVEL_ROW  480,    45,      110,     152,   BOMB_P, CFG_L3_INK,    MOVE_HOME, 96,  MOVE_STRAIGHT, 0,     WHITE,        1,   3,   10
+        LEVEL_ROW  400,    45,      110,     152,   BOMB_P, CFG_L3_INK,    MOVE_HOME, 96,  MOVE_STRAIGHT, 0,     WHITE,        1,   3,   10
         ; 8, faster shots, quicker fire, closer missiles
-        LEVEL_ROW  520,    40,      100,     168,   BOMB_P, CFG_GREEN_INK, MOVE_WAVE, 0,   MOVE_STRAIGHT, 0,     MAGENTA,      1,   3,   10
+        LEVEL_ROW  430,    40,      100,     168,   BOMB_P, CFG_GREEN_INK, MOVE_WAVE, 0,   MOVE_STRAIGHT, 0,     MAGENTA,      1,   3,   10
         ; 9, the guard: the bomb hunting hardest
-        LEVEL_ROW  560,    35,      90,      184,   BOMB_P, CFG_L2_INK,    MOVE_HOME, 128, MOVE_STRAIGHT, 0,     BLUE,         1,   3,   10
+        LEVEL_ROW  465,    35,      90,      184,   BOMB_P, CFG_L2_INK,    MOVE_HOME, 128, MOVE_STRAIGHT, 0,     BLUE,         1,   3,   10
         ; 10, the last fight, short: the toughest divers, diving and
         ; drifting at you, then the city (CFG_ENDING_LEVEL)
-        LEVEL_ROW  200,    30,      80,      200,   BOMB_P, CFG_WHITE_INK, MOVE_HOME, 128, MOVE_STRAIGHT, 0,     RED,          1,   3,   10
+        LEVEL_ROW  165,    30,      80,      200,   BOMB_P, CFG_WHITE_INK, MOVE_HOME, 128, MOVE_STRAIGHT, 0,     RED,          1,   3,   10
         ENDM
 
 
