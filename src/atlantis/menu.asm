@@ -516,7 +516,7 @@ menu_code:
         ld hl,code_buf
         ld bc,(CODE_ROW << 8) | CODE_COL
         call print_string
-        ld e,CODE_LEN
+        ld de,CODE_LEN          ; D too: .rub adds DE to the line's start
 .key:   push de
         call keys_up            ; the 3, or the last letter, let go
 .wait:  call wait_frame
