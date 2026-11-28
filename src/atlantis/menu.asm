@@ -508,7 +508,6 @@ menu_code:
         ld hl,str_code_dots
         call print_string
         ld e,0                  ; letters so far
-    IFNDEF TRIGON               ; Trigon has no room for it
         ; The last code, typed or the one GAME OVER showed, is offered:
         ; Enter takes it, a letter starts a new one, 0 rubs it out.
         ld a,(code_buf)
@@ -518,7 +517,6 @@ menu_code:
         ld bc,(CODE_ROW << 8) | CODE_COL
         call print_string
         ld e,CODE_LEN
-    ENDIF
 .key:   push de
         call keys_up            ; the 3, or the last letter, let go
 .wait:  call wait_frame
@@ -527,13 +525,6 @@ menu_code:
         jr z,.wait
         pop de
         cp ' '
-    IFDEF TRIGON
-        jr z,.back
-        cp '0'
-        jr z,.rub
-        cp 'A'
-        jr c,.key               ; the other digits and Enter
-    ELSE
         jp z,.back
         cp '0'
         jr z,.rub
@@ -552,7 +543,6 @@ menu_code:
         call print_string
         pop af
         ld e,0
-    ENDIF
 .add:   ld hl,code_buf
         ld d,0
         add hl,de
@@ -595,17 +585,12 @@ menu_code:
         call print_char
         pop de
         jr .key
-    IFNDEF TRIGON
 .enter: ld a,e
         cp CODE_LEN
         jr z,.check
         jr .key
-    ENDIF
-.bad:
-    IFNDEF TRIGON
-        xor a
+.bad:   xor a
         ld (code_buf),a         ; not offered again
-    ENDIF
         ld a,GAME_OVER_ATTR
         ld (text_attr),a
         ld hl,str_code_bad

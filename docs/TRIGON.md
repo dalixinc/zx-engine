@@ -52,6 +52,12 @@ Trigon's menu has no "Start game". Option 1 asks for six letters:
 - **Anything else** buzzes, says BAD CODE, and asks again. Space gives
   up.
 
+Once a code has been typed, or a game has reached level 2 or more, the
+line opens with that code already on it, as in Atlantis: Enter takes
+it, a letter starts a new one, `0` rubs it out. A bad code is not
+offered again. (`code_text` moved to the hot code to make the cold
+block's room for it.)
+
 The attract demo still plays level 1 by itself. The testers' switch on
 the menu works as it does in Atlantis.
 
