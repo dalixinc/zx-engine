@@ -465,7 +465,7 @@ TB_SEED         equ 137                 ; not the first bomb's 42: other heights
 
 ;------------------------------------------------------------------------------
 ; bomb_art - wheel_type, as each bomb appears: A = its kind (BOMB_P or
-; BOMB_W). The pulsar and the spinning wheel share one room for their
+; BOMB_W). The pulsar and the fat torpedo share one room for their
 ; shifted copies (SHARED_BOMB, preshift.asm), which holds one kind at a
 ; time; start-up makes the pulsar's. A bomb of the other kind has them
 ; made again first, from its art: once a level, at most, while the last

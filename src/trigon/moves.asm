@@ -277,7 +277,7 @@ mv_mlow:
 ; clock it dashes for CFG_SS_BEAT 1/50 seconds, every 1/50 second's
 ; pixel doubled when the level's haste is above 0 (the drift's own
 ; two-pixel step, its fraction made to carry, so the colour keeps its
-; path), then stops dead, bob and spin and all, for as long. A stop
+; path), then stops dead, bob and animation and all, for as long. A stop
 ; costs almost nothing. Corrupts: AF, BC, DE, HL
 ;------------------------------------------------------------------------------
 wheel_ss:
