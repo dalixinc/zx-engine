@@ -21,7 +21,8 @@ bytes as before:
   levels, the colours, and the sea.
 - **Its art:** Erin's sprites (`gfx/trigon/`): a piranha with a snapping
   jaw, an armoured angler with a flashing lure, the pulsar as a Trigon T
-  between a burst and a ring, a bladed spinning wheel, and an angular
+  between a burst and a ring, a fat torpedo with the T cut in it (in
+  Atlantis's spinning wheel's place), and an angular
   missile. Each is the same size, frames and facings as the Atlantis one
   it stands in for, and `tools/gfx2raw.py` writes it under the same
   names, so the same draws, buffers and tables take it. The diver and
@@ -64,7 +65,7 @@ on the water is bright:
   kept for the next.
 - **Bombs:** the dark set, from the level table: a magenta pulsar
   (black ink would vanish on the black sea), then a red and a magenta
-  spinning wheel.
+  fat torpedo.
 - **Fish and missiles:** a splash of colour against them: a cyan
   angler, a yellow piranha, and bright blue missiles. A sprite has no
   colour of its own on the Spectrum, so `trigon_paint`
@@ -109,25 +110,25 @@ new ones (`CFG_LEVELS` and
 | Level | Bomb | Its fight | Border |
 |---|---|---|---|
 | 1 | the pulsar, on a wave | the fish's: mostly a bomb and a fish | blue |
-| 2 | the spinning wheel, hunting | the pairs': two bombs more often than not | red |
-| 3 | the wheel, hunting harder | the hunters': fewer pairs, both hunting; the missiles home in | magenta |
+| 2 | the fat torpedo, hunting | the pairs': two bombs more often than not | red |
+| 3 | the torpedo, hunting harder | the hunters': fewer pairs, both hunting; the missiles home in | magenta |
 | 4 | the pulsar again, quick, on a wave | the Lance's: pairs to line up on the beam | green |
-| 5 | the wheel, hunting, faster | the hunters back, a straight fish | cyan |
-| 6 | the wheel on a wave | the swarm: nearly always pairs | yellow |
+| 5 | the torpedo, hunting, faster | the hunters back, a straight fish | cyan |
+| 6 | the torpedo on a wave | the swarm: nearly always pairs | yellow |
 | 7 | the pulsar, hunting | the fish's revenge: a fast fish worth 2 | white |
-| 8 | the wheel, hunting hardest | double hunters: both of a pair hunt | red |
-| 9 | the wheel on a wave | the storm: pairs almost always, missiles close | magenta |
-| 10 | the fastest wheel, hunting hardest | Trigon's guard: pairs nearly always, both hunting | blue |
-| 11 | the wheel, zigzag or wave | sharp diagonals | green |
-| 12 | the wheel, stop-start or hunting | dash and stop dead | cyan |
+| 8 | the torpedo, hunting hardest | double hunters: both of a pair hunt | red |
+| 9 | the torpedo on a wave | the storm: pairs almost always, missiles close | magenta |
+| 10 | the fastest torpedo, hunting hardest | Trigon's guard: pairs nearly always, both hunting | blue |
+| 11 | the torpedo, zigzag or wave | sharp diagonals | green |
+| 12 | the torpedo, stop-start or hunting | dash and stop dead | cyan |
 | 13 | the pulsar, a tall swell or zigzag | the swell | yellow |
-| 14 | the wheel, hunting or stop-start | the hunters' return | white |
-| 15 | the wheel, the zinger or a wave | the zinger: cruises, then darts to his depth | red |
-| 16 | the wheel, zigzag or zinger | | magenta |
-| 17 | the wheel, a tall swell or zigzag | | blue |
-| 18 | the wheel, stop-start or zinger | | green |
-| 19 | the wheel, the zinger or zigzag | | cyan |
-| 20 | the wheel, the zinger or a full-height swing | Trigon's last guard: pairs nearly always | red |
+| 14 | the torpedo, hunting or stop-start | the hunters' return | white |
+| 15 | the torpedo, the zinger or a wave | the zinger: cruises, then darts to his depth | red |
+| 16 | the torpedo, zigzag or zinger | | magenta |
+| 17 | the torpedo, a tall swell or zigzag | | blue |
+| 18 | the torpedo, stop-start or zinger | | green |
+| 19 | the torpedo, the zinger or zigzag | | cyan |
+| 20 | the torpedo, the zinger or a full-height swing | Trigon's last guard: pairs nearly always | red |
 
 From level 11 each bomb takes one of its level's two movements at
 random, and a wave can start anywhere along itself (`CFG_MOVES`,
@@ -193,8 +194,8 @@ its own colour and movement, so the two cross differently
 | Level | Two-bomb waves | First bomb (the level's) | Second bomb |
 |---|---|---|---|
 | 1 | about 1 in 6 | magenta pulsar, on a wave | red pulsar, bobbing straight |
-| 2 | about 2 in 3 | red spinning wheel, hunting | magenta wheel, on a wave |
-| 3 | about 3 in 7 | magenta wheel, hunting harder | red wheel, hunting too |
+| 2 | about 2 in 3 | red fat torpedo, hunting | magenta torpedo, on a wave |
+| 3 | about 3 in 7 | magenta torpedo, hunting harder | red torpedo, hunting too |
 
 The first bomb is always out; the share decides what comes with it.
 
@@ -222,10 +223,11 @@ a second step (below). Option 3 on Trigon's menu picks:
   many steps run late (the table below), so sprites near the top can
   flicker.
 
-**One set of bomb copies.** The pulsar and the spinning wheel share one
-room for their shifted copies (`SHARED_BOMB`): the spinning wheel's, at
+**One set of bomb copies.** The pulsar and the fat torpedo share one
+room for their shifted copies (`SHARED_BOMB`): the torpedo's (the
+spinning wheel's room in Atlantis), at
 $78E0. The first bomb of the other kind has them made again from its
-art (`bomb_art`), about 4.5 television frames for the spinning wheel,
+art (`bomb_art`), about 4.5 television frames for the torpedo,
 once when a level brings the new kind. That happens as the
 "LEVEL n" banner goes up (`tb_art_now`), not when the new kind's first
 bomb appears, and a bomb still out takes the new kind at once. That frees the pulsar's own 912 bytes, below
@@ -285,7 +287,8 @@ No frame is lost in any of them (512 interrupts at 50, 1,024 at 25), but
 the fish's time does not cover a second bomb at 50: a bomb's draw, its
 colours and its movement cost more than the fish's. Where its pictures
 live makes little difference (two pulsars from fast RAM measured 131
-late steps against two spinning wheels' 142 from contended RAM). At 25
+late steps against two spinning wheels' 142 from contended RAM; the
+fat torpedo that replaced the wheel is the same size and draw). At 25
 two bombs fit with 15 to 17 scanlines to spare. One bomb and the fish
 on level 3 went from 6 late steps to 20 with the second bomb's calls
 and checks in 0.2.0; switching the calls off while it is not out brought
@@ -451,3 +454,17 @@ and draw. So:
   takes the fish.
 - **`make unpack-check-trigon`:** the sums of the unpacked screen, cold
   block, code, data and UDG block match the files.
+
+## The fat torpedo
+
+Erin's fat torpedo replaces the spinning wheel (`BOMB_W`) in Trigon. It
+keeps the file name, `gfx/trigon/spinning-wheel.txt`, so nothing else
+changes: 12 by 12, 16 frames, `mirror off`, and the game shows frames 0,
+4, 8 and 12, four poses of a pulsing exhaust. It faces left, the way the
+bombs travel. Its serif T is cut in opaque paper (`-`), not left
+transparent: `gfx2raw.py` gives those pixels a clear mask bit and no
+ink, and the bomb's draw ANDs the mask and ORs the ink, so the T is a
+solid gap in the bomb's own paper over whatever lies behind it. The
+art is the same size as the wheel's (4 pictures, 192 bytes), and only
+those 192 bytes of the cold block change.
+

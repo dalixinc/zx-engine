@@ -185,7 +185,9 @@ CFG_WHEEL_WOBBLE    equ 0
 ; the cell is put back.
 CFG_WHEEL_INK       equ CFG_DARK_INK | SEA
 
-; The spinning wheel's, the same way, where a level row names it.
+; The fat torpedo's (BOMB_W: Erin's art in place of Atlantis's
+; spinning wheel, gfx/trigon/spinning-wheel.txt), the same way, where a
+; level row names it.
 CFG_SPIN_INK        equ RED | SEA
 
 ; --- Silo missiles (missile.asm) ----------------------------------------------
@@ -356,7 +358,7 @@ CFG_DEMO_TIME        equ 25
 ;   haste    how much faster the bombs fly. 0 is 1 pixel per 1/50
 ;            second. 64 adds a pixel every 4th 1/50 second (a quarter
 ;            faster), 128 every other one (half again). Up to 255.
-;   bomb     which bomb: BOMB_P the pulsar, BOMB_W the spinning wheel.
+;   bomb     which bomb: BOMB_P the pulsar, BOMB_W the fat torpedo.
 ;            A bomb already in flight when the level changes keeps its
 ;            kind; the next one is the new level's.
 ; Then how the level looks (level.asm):
@@ -381,14 +383,14 @@ CFG_DEMO_TIME        equ 25
 ;            above: light colours for Atlantis), or BORDER_BEAT for the
 ;            heartbeat, the slow round of colours level 1 once had.
 ; Then what a torpedo scores on this level, 0 to 99 each:
-;   fish, bomb, missile. The spinning wheel's rows score 3 for a bomb, the
+;   fish, bomb, missile. The fat torpedo's rows score 3 for a bomb, the
 ;            pulsar's 2. A homing missile scores CFG_MSL_HOME_PTS instead. Something that runs into the diver scores
 ;            nothing.
 ; Level 1 is the game as it was: the soak expects that. After the last
 ; row, the last row repeats. The level codes depend only on the level's
 ; number, so changing a row (its points to finish, too) changes no code.
 BOMB_P              equ 0       ; the pulsar
-BOMB_W              equ 1       ; the spinning wheel
+BOMB_W              equ 1       ; the fat torpedo (Atlantis's spinning wheel's slot)
 MOVE_BOB            equ 0       ; bomb: the small bob
 MOVE_STRAIGHT       equ 0       ; fish: straight across
 MOVE_WAVE           equ 1       ; either: the wave
@@ -453,9 +455,9 @@ CFG_WHITE_INK       equ WHITE | SEA
 ; Three levels for now, each a step past Atlantis's level 1, and each
 ; its own kind of fight (with TB_TABLE below): level 1 is the fish's,
 ; the pulsar on a wave with a waving fish and a pair of bombs now and
-; then; level 2 is the pairs', spinning wheels that come two at a time
+; then; level 2 is the pairs', fat torpedoes that come two at a time
 ; more often than not, one hunting and one on the wave; level 3 is the
-; hunters', faster wheels hunting harder, a pair less often but both
+; hunters', faster torpedoes hunting harder, a pair less often but both
 ; hunting, and the homing missiles (CFG_MSL_HOME_LEVEL). The fish
 ; crosses once and goes (FISH_LEAVES), so the waves keep coming.
 ; The soak plays level 1 and its frame numbers expect Atlantis's level 1
@@ -475,9 +477,9 @@ CFG_WHITE_INK       equ WHITE | SEA
         ; 4, the Lance's: the pulsar back, quick, on the wave, and pairs
         ; most of the time, to line up on the beam
         LEVEL_ROW  575,    45,      120,     96,    BOMB_P, CFG_GREEN_INK, MOVE_WAVE, 0,   MOVE_WAVE,     56,    GREEN,        1,   2,   10
-        ; 5, the hunters back: wheels hunting, faster, a straight fish
+        ; 5, the hunters back: torpedoes hunting, faster, a straight fish
         LEVEL_ROW  675,    40,      110,     128,   BOMB_W, CFG_L2_INK,    MOVE_HOME, 96,  MOVE_STRAIGHT, 0,     CYAN,         1,   3,   10
-        ; 6, the swarm: nearly always pairs, the wheel on the wave
+        ; 6, the swarm: nearly always pairs, the torpedo on the wave
         LEVEL_ROW  750,    35,      100,     144,   BOMB_W, CFG_L3_INK,    MOVE_WAVE, 0,   MOVE_WAVE,     64,    YELLOW,       1,   3,   10
         ; 7, the fish's revenge: few pairs, but a fast fish worth 2
         LEVEL_ROW  825,    40,      100,     104,   BOMB_P, CFG_WHITE_INK, MOVE_HOME, 80,  MOVE_WAVE,     80,    WHITE,        2,   2,   10
@@ -486,7 +488,7 @@ CFG_WHITE_INK       equ WHITE | SEA
         ; 9, the storm: pairs almost always, missiles close together
         LEVEL_ROW  1000,   30,      80,      176,   BOMB_W, CFG_L2_INK,    MOVE_WAVE, 0,   MOVE_WAVE,     72,    MAGENTA,      1,   3,   10
         ; 10, Trigon's guard, the last (CFG_ENDING_LEVEL): the
-        ; fastest wheels, hunting hardest, pairs nearly always
+        ; fastest torpedoes, hunting hardest, pairs nearly always
         LEVEL_ROW  1150,   30,      75,      192,   BOMB_W, CFG_WHITE_INK, MOVE_HOME, 128, MOVE_WAVE,     80,    BLUE,         1,   3,   10
         ; 11 to 20: the new movements (each with a second, CFG_MOVES),
         ; faster, closer missiles, more pairs. The zinger from 15. Not
