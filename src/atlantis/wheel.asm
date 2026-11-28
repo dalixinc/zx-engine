@@ -918,7 +918,22 @@ wheel_colours_fast:
         ret z                       ; same rectangle: nothing to write
         jp wheel_remember_edges
 
-.top:   sub (hl)                    ; new top minus the old top
+.top:
+    IFDEF TRIGON
+        ; Trigon's movers can take a bomb 3 pixels or more up or down
+        ; in one step, which can move both its top and its bottom row:
+        ; this path handles one edge, so it would leave a row unpainted
+        ; (moving down) or a row of the bomb's ink behind (moving up).
+        ; Both edges moved: repaint the whole rectangle.
+        ld e,a                      ; the new top
+        ld a,(wheel_r1)
+        inc hl                      ; the old bottom row
+        cp (hl)
+        dec hl
+        jp nz,wheel_full_recolour
+        ld a,e
+    ENDIF
+        sub (hl)                    ; new top minus the old top
         cp 1
         jr z,.drop_top              ; moved down: the old top row is left
         cp $FF
@@ -963,6 +978,29 @@ wheel_colours_fast:
 ; back. Anything else leaves the columns alone and returns with the zero
 ; flag set. A column that is written returns with the zero flag clear.
 .column:
+    IFDEF TRIGON
+        ; Trigon: from the columns themselves, not the shift. A Trigon
+        ; bomb can move further than a pixel since its colours were last
+        ; done (two pixels on its scaled path, or the steps after the
+        ; game goes back from 25 to 50, which moved it twice after the
+        ; colours), and could step over shift 7 or 4: a column of the
+        ; bomb left white, or one left behind in its ink. A left edge one
+        ; cell further left paints that column; a right edge one cell
+        ; further left gives its old column back; anything else repaints.
+        ld a,(wheel_c0)
+        ld hl,wheel_pc0
+        cp (hl)
+        jr z,.left_same
+        inc a
+        cp (hl)
+        jr nz,.odd_col          ; not one cell left: repaint
+        ld a,(wheel_c1)
+        inc hl
+        cp (hl)
+        jr nz,.odd_col          ; the right edge moved too: repaint
+        jr .add_left
+.left_same:
+    ELSE
         ; Off the left, a pixel is still showing (the box said so). The
         ; left edge stays column 0, so only the right edge can move, and
         ; a one-pixel step moves it by one cell. The low byte of a
@@ -974,6 +1012,7 @@ wheel_colours_fast:
         ld hl,wheel_pc0
         cp (hl)
         jr nz,.odd_col
+    ENDIF
         ld a,(wheel_c1)
         inc hl                      ; the old right column
         cp (hl)
@@ -996,6 +1035,7 @@ wheel_colours_fast:
 .odd_col:
         pop af                      ; drop the return from call .column
         jp wheel_full_recolour
+    IFNDEF TRIGON
 .by_shift:
         ld a,(wheel_x)
         and 7
@@ -1010,6 +1050,7 @@ wheel_colours_fast:
         ld a,(wheel_x)
         cp 244
         jr c,.drop_right
+    ENDIF
 .none:  xor a
         ret
 .add_left:
@@ -1026,6 +1067,7 @@ wheel_colours_fast:
         call wheel_solid_col
         or 1
         ret
+    IFNDEF TRIGON                   ; (Trigon gives it back by the columns, above)
 .drop_right:
         ld a,(wheel_pc1)            ; the column just left behind
         ld c,a
@@ -1038,6 +1080,7 @@ wheel_colours_fast:
         call wheel_water_cells_col
         or 1
         ret
+    ENDIF
 
 wheel_colours_clear:
     IFDEF NO_INK
