@@ -468,3 +468,24 @@ solid gap in the bomb's own paper over whatever lies behind it. The
 art is the same size as the wheel's (4 pictures, 192 bytes), and only
 those 192 bytes of the cold block change.
 
+## The bombs' colours
+
+A bomb's cells take its ink as it moves (`wheel_colours`, `wheel.asm`).
+To save time, each step only paints or gives back the one row or column
+it has just crossed. Atlantis's bombs move a pixel at a time, so that is
+always right. Trigon's could move further between two colour updates:
+two pixels on the scaled swing's path, three to five pixels up or down,
+and several pixels in the first step back at 50 after a pair's 25. That
+stepped over the column or row change, and left a cell of the bomb white
+or a cell of its ink behind in the water. So in Trigon (both bombs,
+`B2_PASS` too) the colours now work from the columns themselves: a left
+edge one cell further left paints that column, a right edge one cell
+further left gives its old column back, and anything else repaints the
+whole rectangle, as a step that moves both its top and its bottom row
+does. That is smaller than the shift tests it replaces, and costs no
+measurable frame time.
+
+Still open: when the two bombs of a pair share a cell, the one that
+leaves it gives it back to the water, though the other is still on it,
+so part of that bomb shows white until it moves on.
+
