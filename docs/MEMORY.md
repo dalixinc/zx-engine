@@ -13,7 +13,7 @@ it, the **housekeeping** brief (PR #23).
 | Address | What |
 |---|---|
 | `$4000-$5AFF` | screen |
-| `$5B00-$5BFF` | **reserve**: the 48K printer buffer, 256 bytes. Only LPRINT, LLIST and COPY use it, and the games call no ROM routine, so it is free once the game runs. Atlantis and Trigon leave it empty; Finale keeps the bomb drop's routines there ([FINALE.md](FINALE.md#room-and-timing)). The games target the 48K only: on a 128K in 128 BASIC its ROM keeps paging routines here, so anything put here must be written after the game has taken the interrupts (IM2). Contended RAM: not for code or tables read every frame. A candidate home for once-a-level tables or a Finale font |
+| `$5B00-$5BFF` | **reserve**: the 48K printer buffer, 256 bytes. Only LPRINT, LLIST and COPY use it, and the games call no ROM routine, so it is free once the game runs. Atlantis leaves it empty; Trigon keeps its level codes and its ending there (`PBUF`, `TRIGON_PB`), and Finale the bomb drop's routines ([FINALE.md](FINALE.md#room-and-timing)). The games target the 48K only: on a 128K in 128 BASIC its ROM keeps paging routines here, so anything put here must be written after the game has taken the interrupts (IM2). Contended RAM: not for code or tables read every frame. A candidate home for once-a-level tables or a Finale font |
 | `$5C00-$5FFF` | system variables and BASIC (`CLEAR 24575`) |
 | `$6000-$76F6` | **cold block** (5,879 bytes): the story, typed when 1 starts a game, and the loading screen's pause (`story.asm`), menu, the title (`title_draw`), the testers' switch (`cheat_poll`), level codes, start-up, resets, the level 2 and 3 messages, the death (`death.asm`), each level's look (`level_style`), menu words, the seabed's slope tables' builder (`slope_build`), the power-ups' picture builder (`power_build`), going up a level and its lives top-up (`level_up`, `level_advance`, `level_enter`, `banner_show`), a new bomb's settings (`wheel_type`), a missile's end and the power-up roll (`missile_gone`), taking and setting off a special bomb and blowing up what a throw moves (`special.asm`), `torpedo_reset`, and the raw art `preshift` reads (fish, round fish, pulsar, spinning wheel, diver), with the jet's bubbles it adds to the diver's (`diver_jet_build`) |
 | `$7892-$78DF` | free (78, all of it usable: the tape's unpacker sits above `$78E0`, asserted above `cold_end`) |
@@ -33,7 +33,8 @@ it, the **housekeeping** brief (PR #23).
 | `$F5A0-$F8FF` | the round fish's right-facing shifted pictures (`RFISH_HI`, 864, built at start-up, tape build only), up to `BSS_LIMIT` `$F900`, which the loader shares. The soak build keeps its title photograph at `$F600-$F8FF` (`SOAK_TITLE`) instead |
 | `$FA00-$FB7F` | row table |
 | `$FB80-$FC7F` | the seabed's sloped column tops (`SLOPE_GROUND`, `SLOPE_SAND`, built at start-up by `slope_build`) |
-| `$FC80-$FCCF` | the sinking power-ups' masked pictures (`POWER_PICS`, 16 a kind, built at start-up by `power_build` from row 1's cells) |
+| `$FC80-$FCCF` | the sinking power-ups' masked pictures (`POWER_PICS`, 16 a kind, built at start-up by `power_build` from row 1's cells); Atlantis's run to `$FCDF` (the oxygen pill) |
+| `$FCD0-$FD7C` | Trigon: code (the progress bar's once-a-level work, the belt's), copied up at start-up (`GAPBUF`, `TRIGON_PB`), up to the stack's room. Free in Atlantis and Finale |
 | `$FDFC` down | stack (`STACK_NEED`, 128 bytes, is kept clear above the slope tables) |
 | `$FDFD`, `$FE00-$FF00` | `JP isr`, IM2 table |
 | `$FF01-$FF47` | free (71) |

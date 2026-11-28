@@ -1,5 +1,6 @@
 ;==============================================================================
-; bar.asm - the level's progress bar on row 0 (Atlantis only: PROGRESS_BAR)
+; bar.asm - the level's progress bar on row 0 (Atlantis and Trigon:
+; PROGRESS_BAR; not the soaks)
 ;
 ; Row 0, the empty row above the score line, holds a small word, DONE,
 ; and then the bar: a line four pixels tall (two pixels of water above
@@ -49,7 +50,9 @@
 ; shot, bar_paint, and bar_draw's first test, once a step while it has
 ; news, in the hot code; the rest of the drawing, bar_move, in the data block
 ; (BAR_CODE, expanded by main.asm), which is not contended either. Its three numbers are in
-; bss.asm.
+; bss.asm. Trigon is full, so its bar_level and bar_start are in the gap
+; below the stack's room and its bar_move in the hot code (TRIGON_PB,
+; main.asm), and its HUD_BAR is bit 4 (the Lance's gauge has 3).
 ;==============================================================================
 
 BAR_COL         equ 3                   ; the bar's first cell; DONE has 0 to 2
@@ -60,7 +63,11 @@ BAR_LINES       equ 4                   ; lines 2 to 5; 0, 1, 6 and 7 stay water
 WORD_LINE       equ SCREEN + 1 * 256    ; DONE: lines 1 to 6, a line taller
 WORD_LINES      equ 6                   ; than the bar at each end
 BAR_RUN         equ 8                   ; the most it moves in a step, in pixels
+    IFDEF TRIGON
+HUD_BAR         equ 4                   ; hud_dirty: the bar has news (the Lance has 3)
+    ELSE
 HUD_BAR         equ 3                   ; hud_dirty: the bar has news
+    ENDIF
 
         ASSERT BAR_PIXELS <= 255, "the bar's length is one byte"
         ASSERT BAR_PIXELS * 256 <= 65535, "bar_level divides a 16-bit number"
@@ -68,6 +75,9 @@ HUD_BAR         equ 3                   ; hud_dirty: the bar has news
         ASSERT BAR_RUN <= 8, "bar_draw's notes say a step redraws at most 2 cells"
 
         COLD
+    IFDEF TRIGON_PB
+        GAPBUF                  ; Trigon: in the gap below the stack's room
+    ENDIF
 ;------------------------------------------------------------------------------
 ; bar_level - a new level: the bar to drain, and what each point is worth
 ; In: HL = the level's row of level_tab (its first two bytes are the
@@ -155,6 +165,9 @@ bar_word:
         db %01001010, %01010010, %10000000   ; .#..#.#..#.#..#.#.......
         db %01001010, %01010010, %10000000   ; .#..#.#..#.#..#.#.......
         db %01110001, %10010010, %11110000   ; .###...##..#..#.####....
+    IFDEF TRIGON_PB
+        GAP_COLD
+    ENDIF
         HOT
 
 ;------------------------------------------------------------------------------
@@ -307,3 +320,9 @@ bar_move:
         jr .cell
 
         ENDM
+
+    IFDEF TRIGON_PB
+        ; Trigon: bar_move in the hot code, which the printer buffer made
+        ; room in; Atlantis's is in its data block.
+        BAR_CODE
+    ENDIF

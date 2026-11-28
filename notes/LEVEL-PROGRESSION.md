@@ -98,16 +98,50 @@ full-height swing (`MV_HALF`).
 
 | Level | Target (start) | First bomb | Wave h×s | Second bomb (pairs /256) | Haste | Missile gap | Belt |
 |---|---|---|---|---|---|---|---|
-| 11 | 1,500 (8,450) | zigzag or wave | 24×1 | wave (160) | 196 | 30–75 | blue |
-| 12 | 1,600 (9,950) | stop-start or hunt | 16×2 | bob (176) | 200 | 30–70 | blue |
-| 13 | 1,700 (11,550) | pulsar: wave or zigzag | 40×1 | hunt (192) | 204 | 28–70 | red |
-| 14 | 1,800 (13,250) | hunt or stop-start | 20×2 | wave (200) | 208 | 28–65 | red |
-| 15 | 1,900 (15,050) | zinger or wave | 32×1 | bob (176) | 212 | 26–65 | brown |
-| 16 | 2,000 (16,950) | zigzag or zinger | 32×1 | hunt (208) | 216 | 26–60 | brown |
-| 17 | 2,100 (18,950) | wave or zigzag | 40×1 | wave (208) | 220 | 24–60 | brown |
-| 18 | 2,200 (21,050) | stop-start or zinger | 20×2 | hunt (224) | 224 | 24–55 | brown |
-| 19 | 2,300 (23,250) | zinger or zigzag | 32×1 | hunt (232) | 232 | 22–50 | black (flashing white) |
-| 20 | 2,400 (25,550) | zinger or wave | 68×½ | hunt (240) | 240 | 20–50 | black (flashing white) |
+| 11 | 1,250 (6,700) | zigzag or wave | 24×1 | wave (160) | 196 | 30–75 | blue |
+| 12 | 1,325 (7,950) | stop-start or hunt | 16×2 | bob (176) | 200 | 30–70 | blue |
+| 13 | 1,400 (9,275) | pulsar: wave or zigzag | 40×1 | hunt (192) | 204 | 28–70 | red |
+| 14 | 1,500 (10,675) | hunt or stop-start | 20×2 | wave (200) | 208 | 28–65 | red |
+| 15 | 1,575 (12,175) | zinger or wave | 32×1 | bob (176) | 212 | 26–65 | brown |
+| 16 | 1,650 (13,750) | zigzag or zinger | 32×1 | hunt (208) | 216 | 26–60 | brown |
+| 17 | 1,750 (15,400) | wave or zigzag | 40×1 | wave (208) | 220 | 24–60 | brown |
+| 18 | 1,825 (17,150) | stop-start or zinger | 20×2 | hunt (224) | 224 | 24–55 | brown |
+| 19 | 1,900 (18,975) | zinger or zigzag | 32×1 | hunt (232) | 232 | 22–50 | black (flashing white) |
+| 20 | 2,000 (20,875) | zinger or wave | 68×½ | hunt (240) | 240 | 20–50 | black (flashing white) |
 
-Finishing level 20 (27,950) shows the ending and the Finale code. The
+Finishing level 20 (22,875) shows the ending and the Finale code. The
 fish waves on odd levels (worth 2) and swims straight on even ones.
+
+## Trigon's shorter levels (2026-11-28)
+
+As Atlantis's (above): the early levels cut most, half of level 1,
+then about a sixth from level 4 on, in the same shape. Trigon's level
+1 was already harder than Atlantis's, so its targets stay above
+Atlantis's. Its progress bar (row 0, the same `bar.asm`) needs no
+change when a target does. Old -> new, and the cut:
+
+  | Level | Old | New | Cut |
+  |---|---|---|---|
+  | 1 | 300 | 150 | 50% |
+  | 2 | 450 | 250 | 44% |
+  | 3 | 600 | 400 | 33% |
+  | 4 | 700 | 575 | 18% |
+  | 5 | 800 | 675 | 16% |
+  | 6 | 900 | 750 | 17% |
+  | 7 | 1,000 | 825 | 18% |
+  | 8 | 1,100 | 925 | 16% |
+  | 9 | 1,200 | 1,000 | 17% |
+  | 10 | 1,400 | 1,150 | 18% |
+  | 11 | 1,500 | 1,250 | 17% |
+  | 12 | 1,600 | 1,325 | 17% |
+  | 13 | 1,700 | 1,400 | 18% |
+  | 14 | 1,800 | 1,500 | 17% |
+  | 15 | 1,900 | 1,575 | 17% |
+  | 16 | 2,000 | 1,650 | 18% |
+  | 17 | 2,100 | 1,750 | 17% |
+  | 18 | 2,200 | 1,825 | 17% |
+  | 19 | 2,300 | 1,900 | 17% |
+  | 20 | 2,400 | 2,000 | 17% |
+
+  All of Trigon (to the end of level 20) is now 22,875 points, where it
+  was 27,950.

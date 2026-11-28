@@ -469,51 +469,51 @@ CFG_WHITE_INK       equ WHITE | SEA
         LEVEL_ROW  200,    CFG_MISSILE_GAP_MIN, CFG_MISSILE_GAP_MAX, 0, BOMB_P, CFG_WHEEL_INK, MOVE_BOB, 0, MOVE_STRAIGHT, 0, BLUE, 1, 2, 10
     ENDIF
         ;          points  gap min  gap max  haste  bomb    ink            bmove      hunt fmove          fspeed border        fish bomb missile
-        LEVEL_ROW  300,    60,      150,     32,    BOMB_P, CFG_WHEEL_INK, MOVE_WAVE, 0,   MOVE_WAVE,     48,    BLUE,         1,   2,   10
-        LEVEL_ROW  450,    50,      130,     72,    BOMB_W, CFG_L2_INK,    MOVE_HOME, 64,  MOVE_STRAIGHT, 0,     RED,          1,   3,   10
-        LEVEL_ROW  600,    40,      110,     120,   BOMB_W, CFG_L3_INK,    MOVE_HOME, 112, MOVE_WAVE,     64,    MAGENTA,      1,   3,   10
+        LEVEL_ROW  150,    60,      150,     32,    BOMB_P, CFG_WHEEL_INK, MOVE_WAVE, 0,   MOVE_WAVE,     48,    BLUE,         1,   2,   10
+        LEVEL_ROW  250,    50,      130,     72,    BOMB_W, CFG_L2_INK,    MOVE_HOME, 64,  MOVE_STRAIGHT, 0,     RED,          1,   3,   10
+        LEVEL_ROW  400,    40,      110,     120,   BOMB_W, CFG_L3_INK,    MOVE_HOME, 112, MOVE_WAVE,     64,    MAGENTA,      1,   3,   10
         ; 4, the Lance's: the pulsar back, quick, on the wave, and pairs
         ; most of the time, to line up on the beam
-        LEVEL_ROW  700,    45,      120,     96,    BOMB_P, CFG_GREEN_INK, MOVE_WAVE, 0,   MOVE_WAVE,     56,    GREEN,        1,   2,   10
+        LEVEL_ROW  575,    45,      120,     96,    BOMB_P, CFG_GREEN_INK, MOVE_WAVE, 0,   MOVE_WAVE,     56,    GREEN,        1,   2,   10
         ; 5, the hunters back: wheels hunting, faster, a straight fish
-        LEVEL_ROW  800,    40,      110,     128,   BOMB_W, CFG_L2_INK,    MOVE_HOME, 96,  MOVE_STRAIGHT, 0,     CYAN,         1,   3,   10
+        LEVEL_ROW  675,    40,      110,     128,   BOMB_W, CFG_L2_INK,    MOVE_HOME, 96,  MOVE_STRAIGHT, 0,     CYAN,         1,   3,   10
         ; 6, the swarm: nearly always pairs, the wheel on the wave
-        LEVEL_ROW  900,    35,      100,     144,   BOMB_W, CFG_L3_INK,    MOVE_WAVE, 0,   MOVE_WAVE,     64,    YELLOW,       1,   3,   10
+        LEVEL_ROW  750,    35,      100,     144,   BOMB_W, CFG_L3_INK,    MOVE_WAVE, 0,   MOVE_WAVE,     64,    YELLOW,       1,   3,   10
         ; 7, the fish's revenge: few pairs, but a fast fish worth 2
-        LEVEL_ROW  1000,   40,      100,     104,   BOMB_P, CFG_WHITE_INK, MOVE_HOME, 80,  MOVE_WAVE,     80,    WHITE,        2,   2,   10
+        LEVEL_ROW  825,    40,      100,     104,   BOMB_P, CFG_WHITE_INK, MOVE_HOME, 80,  MOVE_WAVE,     80,    WHITE,        2,   2,   10
         ; 8, double hunters: both bombs of a pair hunt, harder
-        LEVEL_ROW  1100,   35,      90,      160,   BOMB_W, CFG_GREEN_INK, MOVE_HOME, 128, MOVE_STRAIGHT, 0,     RED,          1,   3,   10
+        LEVEL_ROW  925,    35,      90,      160,   BOMB_W, CFG_GREEN_INK, MOVE_HOME, 128, MOVE_STRAIGHT, 0,     RED,          1,   3,   10
         ; 9, the storm: pairs almost always, missiles close together
-        LEVEL_ROW  1200,   30,      80,      176,   BOMB_W, CFG_L2_INK,    MOVE_WAVE, 0,   MOVE_WAVE,     72,    MAGENTA,      1,   3,   10
+        LEVEL_ROW  1000,   30,      80,      176,   BOMB_W, CFG_L2_INK,    MOVE_WAVE, 0,   MOVE_WAVE,     72,    MAGENTA,      1,   3,   10
         ; 10, Trigon's guard, the last (CFG_ENDING_LEVEL): the
         ; fastest wheels, hunting hardest, pairs nearly always
-        LEVEL_ROW  1400,   30,      75,      192,   BOMB_W, CFG_WHITE_INK, MOVE_HOME, 128, MOVE_WAVE,     80,    BLUE,         1,   3,   10
+        LEVEL_ROW  1150,   30,      75,      192,   BOMB_W, CFG_WHITE_INK, MOVE_HOME, 128, MOVE_WAVE,     80,    BLUE,         1,   3,   10
         ; 11 to 20: the new movements (each with a second, CFG_MOVES),
         ; faster, closer missiles, more pairs. The zinger from 15. Not
         ; in the soak, which plays the first levels only: its own code
         ; follows the hot code, and has no room for them.
     IFNDEF SOAK
         ; 11, the zigzag (or the wave)
-        LEVEL_ROW  1500,   30,      75,      196,   BOMB_W, CFG_GREEN_INK, MOVE_ZIG,  0,   MOVE_WAVE,     80,    GREEN,        2,   3,   10
+        LEVEL_ROW  1250,   30,      75,      196,   BOMB_W, CFG_GREEN_INK, MOVE_ZIG,  0,   MOVE_WAVE,     80,    GREEN,        2,   3,   10
         ; 12, stop-start (or hunting)
-        LEVEL_ROW  1600,   30,      70,      200,   BOMB_W, CFG_L2_INK,    MOVE_STOP, 0,   MOVE_STRAIGHT, 0,     CYAN,         1,   3,   10
+        LEVEL_ROW  1325,   30,      70,      200,   BOMB_W, CFG_L2_INK,    MOVE_STOP, 0,   MOVE_STRAIGHT, 0,     CYAN,         1,   3,   10
         ; 13, the pulsar's tall swell (or the zigzag)
-        LEVEL_ROW  1700,   28,      70,      204,   BOMB_P, CFG_WHITE_INK, MOVE_WAVE, 0,   MOVE_WAVE,     80,    YELLOW,       2,   2,   10
+        LEVEL_ROW  1400,   28,      70,      204,   BOMB_P, CFG_WHITE_INK, MOVE_WAVE, 0,   MOVE_WAVE,     80,    YELLOW,       2,   2,   10
         ; 14, hunting (or stop-start)
-        LEVEL_ROW  1800,   28,      65,      208,   BOMB_W, CFG_L3_INK,    MOVE_HOME, 112, MOVE_STRAIGHT, 0,     WHITE,        1,   3,   10
+        LEVEL_ROW  1500,   28,      65,      208,   BOMB_W, CFG_L3_INK,    MOVE_HOME, 112, MOVE_STRAIGHT, 0,     WHITE,        1,   3,   10
         ; 15, the zinger (or the wave)
-        LEVEL_ROW  1900,   26,      65,      212,   BOMB_W, CFG_GREEN_INK, MOVE_ZING, 0,   MOVE_WAVE,     80,    RED,          2,   3,   10
+        LEVEL_ROW  1575,   26,      65,      212,   BOMB_W, CFG_GREEN_INK, MOVE_ZING, 0,   MOVE_WAVE,     80,    RED,          2,   3,   10
         ; 16, the zigzag (or the zinger)
-        LEVEL_ROW  2000,   26,      60,      216,   BOMB_W, CFG_L2_INK,    MOVE_ZIG,  0,   MOVE_STRAIGHT, 0,     MAGENTA,      1,   3,   10
+        LEVEL_ROW  1650,   26,      60,      216,   BOMB_W, CFG_L2_INK,    MOVE_ZIG,  0,   MOVE_STRAIGHT, 0,     MAGENTA,      1,   3,   10
         ; 17, the tall swell (or the zigzag)
-        LEVEL_ROW  2100,   24,      60,      220,   BOMB_W, CFG_WHITE_INK, MOVE_WAVE, 0,   MOVE_WAVE,     80,    BLUE,         2,   3,   10
+        LEVEL_ROW  1750,   24,      60,      220,   BOMB_W, CFG_WHITE_INK, MOVE_WAVE, 0,   MOVE_WAVE,     80,    BLUE,         2,   3,   10
         ; 18, stop-start (or the zinger)
-        LEVEL_ROW  2200,   24,      55,      224,   BOMB_W, CFG_L3_INK,    MOVE_STOP, 0,   MOVE_STRAIGHT, 0,     GREEN,        1,   3,   10
+        LEVEL_ROW  1825,   24,      55,      224,   BOMB_W, CFG_L3_INK,    MOVE_STOP, 0,   MOVE_STRAIGHT, 0,     GREEN,        1,   3,   10
         ; 19, the zinger (or the zigzag)
-        LEVEL_ROW  2300,   22,      50,      232,   BOMB_W, CFG_GREEN_INK, MOVE_ZING, 0,   MOVE_WAVE,     80,    CYAN,         2,   3,   10
+        LEVEL_ROW  1900,   22,      50,      232,   BOMB_W, CFG_GREEN_INK, MOVE_ZING, 0,   MOVE_WAVE,     80,    CYAN,         2,   3,   10
         ; 20, Trigon's last guard (CFG_ENDING_LEVEL): the zinger, or the
         ; full-height swing, slow and smooth; pairs nearly always
-        LEVEL_ROW  2400,   20,      50,      240,   BOMB_W, CFG_WHITE_INK, MOVE_ZING, 0,   MOVE_STRAIGHT, 0,     RED,          1,   3,   10
+        LEVEL_ROW  2000,   20,      50,      240,   BOMB_W, CFG_WHITE_INK, MOVE_ZING, 0,   MOVE_STRAIGHT, 0,     RED,          1,   3,   10
     ENDIF
         ENDM
 

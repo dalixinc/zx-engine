@@ -52,12 +52,13 @@ any code of either game.
 | 19 | AHPPKS |
 | 20 | KGRSAC |
 
-Trigon's levels each start at (the score a code starts at): 1 at 0,
-2 at 300, 3 at 750, 4 at 1,350, 5 at 2,050, 6 at 2,850, 7 at 3,750,
-8 at 4,750, 9 at 5,850, 10 at 7,050, 11 at 8,450, 12 at 9,950,
-13 at 11,550, 14 at 13,250, 15 at 15,050, 16 at 16,950, 17 at 18,950,
-18 at 21,050, 19 at 23,250, 20 at 25,550. Finishing level 20 (27,950)
-ends the game (Trigon 0.7.0 and before: level 10, at 8,450).
+Trigon's levels each start at (the score a code starts at): 1 at 0, 2 at
+150, 3 at 400, 4 at 800, 5 at 1,375, 6 at 2,050, 7 at 2,800, 8 at 3,625,
+9 at 4,550, 10 at 5,550, 11 at 6,700, 12 at 7,950, 13 at 9,275, 14 at
+10,675, 15 at 12,175, 16 at 13,750, 17 at 15,400, 18 at 17,150, 19 at
+18,975, 20 at 20,875. Finishing level 20 (22,875)
+ends the game (Trigon 0.9.03 and before: 27,950; Trigon 0.7.0 and before:
+level 10, at 8,450).
 
 ## The Finale code
 

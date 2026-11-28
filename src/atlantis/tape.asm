@@ -139,6 +139,12 @@ go_first:
         ld hl,packed_udg
         ld de,udg_start
         call dzx0_standard
+    IFDEF TRIGON
+        ld hl,packed_stage      ; Trigon's printer buffer and gap code,
+        ld de,STAGE_SRC         ; to where boot copies them from (main.asm,
+        ld bc,STAGE_LEN         ; TRIGON_PB): lower, so LDIR is safe
+        ldir
+    ENDIF
     IFDEF UNPACK_CHECK
         ld hl,(FRAMES)
         ld de,(t_game)
@@ -178,6 +184,11 @@ packed_data:
         INCBIN "../../build/trigon-data.zx0"
 packed_udg:
         INCBIN "../../build/trigon-udg.zx0"
+packed_stage:
+        INCBIN "../../build/trigon-pb.bin"      ; the staged code, not packed
+        ASSERT $ - packed_stage == STAGE_LEN, "the tape's staged code is not the game's"
+        ASSERT packed_stage >= data_end, "the data would be unpacked over the staged code"
+        ASSERT STAGE_SRC < packed_stage, "go's copy of the staged code must go down (LDIR)"
     ELSE
 packed_code:
         INCBIN "../../build/atlantis-code.zx0"
