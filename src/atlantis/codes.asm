@@ -86,9 +86,10 @@ key_map:
 ; code_buf: in bss.asm (zeroed at start-up, not on the tape)  ; six letters and a 0, for print_string
 ; code_in: in bss.asm (zeroed at start-up, not on the tape)  ; a typed code, as 24 bits
 
-    IFNDEF TRIGON
         HOT                     ; Atlantis's cold block is full: these two
-    ENDIF                       ; make room there for the menu's offered code
+                                ; make room there for the menu's offered code
+                                ; (Trigon's: code_text only; its hot code
+                                ; has room for one)
 
 ;------------------------------------------------------------------------------
 ; code_text - the letters of a level's code into code_buf
@@ -137,6 +138,9 @@ code_text:
 ; Out: A = the level, or 0 if code_buf is not a code.
 ; Corrupts: AF, BC, DE, HL
 ;------------------------------------------------------------------------------
+    IFDEF TRIGON
+        COLD
+    ENDIF
 code_level:
         ; Letters back to four bits each, two to a byte.
         ld hl,code_buf
