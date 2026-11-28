@@ -107,6 +107,12 @@ bss_ptr = bss_ptr + (size?)
         BSS ed_rec0, ED_REC
         BSS ed_rec1, ED_REC
     ENDIF
+    IFDEF PROGRESS_BAR
+        ; Row 0's level progress bar (bar.asm).
+        BSS bar_frac, 2                 ; the bar's length, in 256ths of a pixel
+        BSS bar_step, 2                 ; what a point of this level adds to it
+        BSS bar_shown, 1                ; the length on the screen, in pixels
+    ENDIF
 
 BSS_END         equ bss_ptr
 BSS_LENGTH      equ BSS_END - BSS_START

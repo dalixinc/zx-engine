@@ -208,7 +208,11 @@ score_reset:
         ldir
     ENDIF
     ENDIF
+    IFDEF PROGRESS_BAR
+.go:    ld a,(1 << HUD_HEARTS) | (1 << HUD_TEXT) | HUD_RATE_NEW | (1 << HUD_BAR)
+    ELSE
 .go:    ld a,(1 << HUD_HEARTS) | (1 << HUD_TEXT) | HUD_RATE_NEW
+    ENDIF
         ld (hud_dirty),a
         ret
 
@@ -219,6 +223,9 @@ score_reset:
 ; In: A = points, one BCD byte. Corrupts: AF, BC, DE, HL
 ;------------------------------------------------------------------------------
 score_add:
+    IFDEF PROGRESS_BAR
+        call bar_add            ; the shot's share of the bar (bar.asm); A kept
+    ENDIF
         ld hl,score
         add a,(hl)
         daa
@@ -275,6 +282,9 @@ score_add:
 ;------------------------------------------------------------------------------
 level_up:
         call level_advance
+    IFDEF PROGRESS_BAR
+        call bar_paint          ; the bar in the new level's border colour
+    ENDIF
     IFDEF CITY_SHOW
         ld a,(level_n)
         cp CFG_INTERLUDE_LEVEL + 1
@@ -380,6 +390,9 @@ level_advance:
 ; its missile gap and bomb haste take over.
 ; Corrupts: AF, BC, DE, HL
 level_enter:
+    IFDEF PROGRESS_BAR
+        call bar_level          ; the bar starts empty (bar.asm); HL kept
+    ENDIF
         ld (level_row),hl
         ld de,level_next
         ld a,(de)
@@ -456,7 +469,18 @@ hud_draw:
         call nz,lives_draw
         ld hl,hud_dirty
         bit HUD_TEXT,(hl)
+    IFDEF PROGRESS_BAR
+        ; The words, or else the bar: on a step that redraws digits the
+        ; bar waits for the next, so their costs never share a frame.
+        jr nz,.words
+        bit HUD_BAR,(hl)
+        call nz,bar_draw        ; bar.asm
+        jr .bar_done
+.words: call hud_text_draw
+.bar_done:
+    ELSE
         call nz,hud_text_draw
+    ENDIF
     IFDEF LANCEGUN
         ld hl,hud_dirty
         bit HUD_LANCE,(hl)

@@ -145,3 +145,27 @@ change when a target does. Old -> new, and the cut:
 
   All of Trigon (to the end of level 20) is now 22,875 points, where it
   was 27,950.
+
+## Finale's shorter levels (2026-11-28)
+
+As Atlantis's and Trigon's: the early levels cut most, half of level 1,
+then about a sixth from level 4 on. Level 10, the short last fight,
+loses a sixth too. Finale has the same progress bar (row 0,
+`src/finale/bar.asm`). Old -> new, and the cut:
+
+  | Level | Old | New | Cut |
+  |---|---|---|---|
+  | 1 | 240 | 120 | 50% |
+  | 2 | 280 | 160 | 43% |
+  | 3 | 320 | 215 | 33% |
+  | 4 | 360 | 300 | 17% |
+  | 5 | 400 | 330 | 18% |
+  | 6 | 440 | 365 | 17% |
+  | 7 | 480 | 400 | 17% |
+  | 8 | 520 | 430 | 17% |
+  | 9 | 560 | 465 | 17% |
+  | 10 | 200 | 165 | 18% |
+
+  All of Finale (to the end of level 10) is now 2,950 points, where it
+  was 3,800.
+

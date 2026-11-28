@@ -90,11 +90,12 @@ opens the other; new keys would change every Finale code.
 | 9 | GUAHCL |
 | 10 | TDAPAG |
 
-Finale's ten levels (chunk 4) start at: 1 at 0, 2 at 240, 3 at 520,
-4 at 840, 5 at 1,200, 6 at 1,600, 7 at 2,040, 8 at 2,520, 9 at 3,040,
-10 at 3,600. Finishing level 10 (3,800) shows the ending. A diver blown
-up is 20 points, so a level is about 12 (level 1) to 28 (level 9)
-divers, less the bombs, missiles and Lance kills; level 10 is 10.
+Finale's ten levels start at: 1 at 0, 2 at 120, 3 at 280, 4 at 495, 5 at
+795, 6 at 1,125, 7 at 1,490, 8 at 1,890, 9 at 2,320, 10 at 2,785.
+Finishing level 10 (2,950) shows the ending (before the shorter levels:
+level 10 at 3,600, the end at 3,800). A diver blown up is 20 points, so
+a level is about 6 (level 1) to 23 (level 9) divers, less the bombs,
+missiles and Lance kills; level 10 is about 8.
 
 ## Targets (spoilers too)
 
@@ -105,11 +106,11 @@ above don't.
 
 | Level | Starts at | Level | Starts at |
 |---|---|---|---|
-| 1 | 0 | 6 | 2,150 |
-| 2 | 200 | 7 | 2,900 |
-| 3 | 500 | 8 | 3,750 |
-| 4 | 950 | 9 | 4,700 |
-| 5 | 1,500 | 10 | 5,800 |
+| 1 | 0 | 6 | 1,575 |
+| 2 | 100 | 7 | 2,200 |
+| 3 | 275 | 8 | 2,900 |
+| 4 | 575 | 9 | 3,700 |
+| 5 | 1,025 | 10 | 4,625 |
 
-From level 10 the last row repeats: 1,400 more for each level (level 11
-starts at 7,200).
+From level 10 the last row repeats: 1,150 more for each level (level 11
+starts at 5,775). (Atlantis's shorter levels, 0.9.93.)
