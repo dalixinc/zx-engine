@@ -104,6 +104,9 @@ tb_idle:
 .off:   ld a,(tb_want)
         or a
         ret nz                  ; a speed still to ask for
+        ld a,(tb_bg + BG_VALID) ; gone this step (shot, shoved, or off the
+        or a                    ; left in the 25 step's first move): its
+        ret nz                  ; last picture waits for the next restore
         ld a,TB_CALLS_OFF       ; gone, wiped and its colours given back:
         ; fall through          ; nothing more until the next one
 
