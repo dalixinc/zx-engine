@@ -5,13 +5,15 @@
 ; full tank lasts CFG_OX_TIME seconds, and he has a full one at the start
 ; of every level and with every new life. Oxygen tanks drop at regular
 ; times, not at random: one every CFG_TANK_EVERY seconds, in the missile's
-; slot like the power-ups (MSL_KIND_TANK, after the pill), sinking near
-; him; taking one fills him up again. A tank that sinks to the weed is
-; gone, and the next one comes at its time.
+; slot like the power-ups (MSL_KIND_TANK, after the pill). It doesn't sink
+; from the top: it appears on the bottom near him, just above the weed,
+; and lies there CFG_TANK_STAY seconds (ox_appear); taking one fills him
+; up again. One he leaves is gone, and the next comes at its time.
 ;
 ; THE GAUGE is on row 0, right of the level's bar, which is shorter in
 ; Atlantis for it: the word O2 in cell OX_COL - 1, in the water's white
-; as DONE is, then a tube OX_CELLS wide on the bar's lines 2 to 5. Its
+; as DONE is, then a tube on the bar's lines 2 to 5 from OX_GAP pixels
+; into cell OX_COL (a little water after O2) to the right edge. Its
 ; top and bottom lines are always drawn; lines 3 and 4 hold what is left,
 ; from the left, in CFG_OX_INK, and in CFG_OX_LOW_INK for the last
 ; CFG_OX_LOW seconds (ox_attrs, when it crosses and on a refill).
@@ -37,20 +39,37 @@
 ; fall in one frame. Nothing else draws on row 0 there: no sprite
 ; reaches it.
 ;
+; LYING ON THE BOTTOM: power_sink (hot, full) moves every power-up down
+; by CFG_POWER_SPEED 256ths of a pixel a 1/50 second and lets it go
+; below POWER_LOW. When a tank appears, ox_appear (from ink_if, which
+; missile_or_power ends with) puts it OX_TANK_UP pixels above POWER_LOW
+; and writes 1 into power_sink's speed, with msl_pfrac set so it is gone
+; after exactly CFG_TANK_STAY seconds: it creeps a pixel at most every
+; five seconds, so it lies still. Any other power-up puts the speed back.
+;
 ; WHERE IT LIVES: all in the data block (OX_CODE, expanded by main.asm),
 ; its numbers in bss.asm. Elsewhere only calls: ox_fill from level_enter
-; and death_end, ox_start from bar_start (a new game's screen), and the
-; tank's take from inv_take_if.
+; and death_end, ox_start from bar_start (a new game's screen), ox_appear
+; from ink_if, and the tank's take from inv_take_if.
 ;==============================================================================
 
 OX_COL          equ 24                  ; the gauge's first cell; O2 is the one before
 OX_CELLS        equ 32 - OX_COL         ; 8
-OX_PIXELS       equ OX_CELLS * 8        ; 64
+OX_PIXELS       equ OX_CELLS * 8        ; 64: ox_px and ox_shown count from the first cell's left
+OX_GAP          equ 2                   ; water between O2 and the tube: never drawn, so
+OX_EMPTY        equ OX_GAP              ; ox_px at OX_EMPTY is none left
+OX_FIRST_MASK   equ $FF >> OX_GAP       ; the first cell's pixels past the gap
 ; 1/50 seconds a pixel of the gauge lasts, the tank's time in pixels, and
-; the pixels left when it turns CFG_OX_LOW_INK, all rounded.
-OX_PX_TICKS     equ (CFG_OX_TIME * 50 + OX_PIXELS / 2) / OX_PIXELS
+; ox_px when it turns CFG_OX_LOW_INK, all rounded.
+OX_PX_TICKS     equ (CFG_OX_TIME * 50 + (OX_PIXELS - OX_GAP) / 2) / (OX_PIXELS - OX_GAP)
 OX_TANK_PX      equ (CFG_TANK_EVERY * 50 + OX_PX_TICKS / 2) / OX_PX_TICKS
-OX_LOW_PX       equ (CFG_OX_LOW * 50 + OX_PX_TICKS / 2) / OX_PX_TICKS
+OX_LOW_PX       equ OX_EMPTY + (CFG_OX_LOW * 50 + OX_PX_TICKS / 2) / OX_PX_TICKS
+; A tank lies CFG_TANK_STAY * 50 1/50 seconds, sinking a 256th of a
+; pixel each: OX_TANK_UP whole pixels above POWER_LOW, with OX_TANK_FRAC
+; already in msl_pfrac.
+OX_TANK_TICKS   equ CFG_TANK_STAY * 50
+OX_TANK_UP      equ (OX_TANK_TICKS - 1) / 256
+OX_TANK_FRAC    equ (OX_TANK_UP + 1) * 256 - OX_TANK_TICKS
 OX_ATTR         equ CFG_OX_INK | SEA
 OX_LOW_ATTR     equ CFG_OX_LOW_INK | SEA
 TANK_ATTR       equ CFG_FALL_TANK_INK | SEA
@@ -58,7 +77,8 @@ TANK_ATTR       equ CFG_FALL_TANK_INK | SEA
         ASSERT OX_COL - 1 == BAR_COL + BAR_CELLS, "the O2 cell is just right of the bar (bar.asm's BAR_CELLS)"
         ASSERT OX_PX_TICKS >= 1 && OX_PX_TICKS <= 255, "CFG_OX_TIME: 2 to 326 seconds"
         ASSERT OX_TANK_PX >= 1 && OX_TANK_PX <= 255, "CFG_TANK_EVERY: from a second to 255 of the gauge's pixels"
-        ASSERT OX_LOW_PX >= 1 && OX_LOW_PX < OX_PIXELS, "CFG_OX_LOW: under CFG_OX_TIME"
+        ASSERT OX_LOW_PX > OX_EMPTY && OX_LOW_PX < OX_PIXELS, "CFG_OX_LOW: under CFG_OX_TIME"
+        ASSERT CFG_TANK_STAY >= 1 && OX_TANK_UP <= 7, "CFG_TANK_STAY: 1 to 40 seconds"
         ASSERT TANK_ATTR != WATER_ATTR, "the tank's ink is the water's (white)"
         ASSERT OX_ATTR != WATER_ATTR && OX_LOW_ATTR != WATER_ATTR, "the gauge's ink is the water's (white)"
 
@@ -80,7 +100,7 @@ ox_next:
         ; A pixel of oxygen is used.
         ld hl,ox_px
         ld a,(hl)
-        or a
+        cp OX_EMPTY
         jr z,ox_drown
         dec (hl)
         ld a,(hl)
@@ -89,7 +109,7 @@ ox_next:
         call ox_behind
         jr ox_tank_time
 ox_drown:
-        inc a
+        ld a,1
         ld (diver_touch),a      ; none left: a hit, as the black ground is
 ox_tank_time:
         ld hl,ox_tank
@@ -164,6 +184,13 @@ ox_count:
         djnz ox_pixel           ; A = that many 1s from the left
         ld e,a
         ld a,d
+        or a
+        jr nz,ox_put
+        ld a,e
+        and OX_FIRST_MASK       ; the first cell: the gap after O2 stays water
+        ld e,a
+        xor a
+ox_put:
         rrca
         rrca
         rrca
@@ -254,7 +281,9 @@ ox_word:
         ld c,4                  ; lines 2 to 5, all full
 ox_line:
         ld l,OX_COL
-        ld b,OX_CELLS
+        ld (hl),OX_FIRST_MASK   ; the first cell after the gap
+        inc l
+        ld b,OX_CELLS - 1
 ox_byte:
         ld (hl),$FF
         inc l
@@ -265,6 +294,30 @@ ox_byte:
         ld a,OX_PIXELS
         ld (ox_shown),a
         jp ox_attrs
+
+;------------------------------------------------------------------------------
+; ox_appear - ink_if's start. A power-up that has just appeared (still at
+; POWER_TOP): a tank goes to the bottom, to lie there; anything else
+; sinks at CFG_POWER_SPEED. Corrupts: AF
+;------------------------------------------------------------------------------
+ox_appear:
+        ld a,(msl_y)
+        cp POWER_TOP
+        ret nz                  ; sinking already: as it was
+        ld a,(msl_kind)
+        cp MSL_KIND_TANK
+        ld a,CFG_POWER_SPEED
+        jr nz,ox_speed
+        ld a,POWER_LOW - OX_TANK_UP
+        ld (msl_y),a
+        ld a,OX_TANK_FRAC
+        ld (msl_pfrac),a
+        ld a,1                  ; a 256th of a pixel a 1/50 second
+ox_speed:
+        ld (power_sink + 4),a   ; power_sink's ADD A,speed
+        ret
+
+        ASSERT {b power_sink + 3} == $C6 && {b power_sink + 4} == CFG_POWER_SPEED, "power_sink does not start LD A,(msl_pfrac) / ADD A,CFG_POWER_SPEED: ox_appear writes its speed"
 
 ; O2, as DONE is drawn (bar.asm): six lines, the cell's first column clear.
 ox_label:

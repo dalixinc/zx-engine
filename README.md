@@ -165,9 +165,10 @@ The diver's oxygen runs down as he plays: the gauge after O2 at the
 right of the top row empties from the right, and turns red for the last
 10 seconds. A full tank lasts 45 seconds, and he gets one at the start
 of every level and with every new life. If it runs out, he drowns and
-loses a life. An oxygen tank, a small cyan cylinder, sinks near him
-every 30 seconds, as regular as a clock; touch it and the tank is full
-again. One he misses sinks away, and the next comes at its time. The
+loses a life. Every 30 seconds, as regular as a clock, an oxygen tank,
+a small cyan cylinder, appears on the bottom near him, just above the
+weed, and lies there for 8 seconds; touch it and the tank is full
+again. One he leaves is gone, and the next comes at its time. The
 oxygen stands still under a level's banner, and the attract demo
 doesn't use it (`src/atlantis/oxygen.asm`; `CFG_OX_*` and
 `CFG_TANK_EVERY` in `config.asm`).

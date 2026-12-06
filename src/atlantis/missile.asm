@@ -979,6 +979,9 @@ ink_look:
         or a
         ret
 ink_if:
+    IFDEF OX_SUPPLY
+        call ox_appear          ; a tank appears on the bottom (oxygen.asm)
+    ENDIF
         ld a,(msl_kind)
         call ink_look
         ret z                   ; a missile or the bubble: white
