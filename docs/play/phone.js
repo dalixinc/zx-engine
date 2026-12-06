@@ -268,6 +268,12 @@
     var title = { trigon: "TRIGON", finale: "FINALE" }[game] || "ATLANTIS";
     var otherHref = { trigon: "../", finale: "../trigon/" }[game] || "trigon/";
     var otherName = { trigon: "Atlantis", finale: "Trigon" }[game] || "Trigon";
+    // The desktop page's footer is in main, which this layout hides, so
+    // the same tape link is offered in the bar. href already has make
+    // web's hash (?v=), so a new build is fetched at once.
+    var tap = document.getElementById("tap-download");
+    var tapHref = (tap && tap.getAttribute("href")) || (game + ".tap");
+    var tapName = (tap && tap.getAttribute("download")) || (game + ".tap");
 
     var app = document.createElement("div");
     app.id = "phone-app";
@@ -284,6 +290,7 @@
           '<button id="btn-pad" type="button">Pad: Arrows</button>' +
           '<button id="btn-full" type="button">Full</button>' +
           '<a id="btn-other" href="' + otherHref + '">' + otherName + "</a>" +
+          '<a id="btn-tap" href="' + tapHref + '" download="' + tapName + '">Download .tap</a>' +
         "</div>" +
       "</header>" +
       '<div id="playfield">' +

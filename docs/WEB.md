@@ -34,8 +34,12 @@ their `data-game` and links each phone page on to the next game.
 - the title, ATLANTIS;
 - the emulator, behind a blue "Click to play" panel;
 - the keys in a short table underneath;
-- one line saying it runs in JSSpeccy 3 (GPL-3.0), with links to the
-  licence and to the tape.
+- one line saying it runs in JSSpeccy 3 (GPL-3.0), with a link to the
+  licence;
+- a line at the bottom, "Download the .tap to play in your own Spectrum
+  emulator", which saves the tape that sits next to the page. On a phone
+  the same link is in the top bar, as "Download .tap", because that
+  layout hides the rest of the page.
 
 It picks the largest of 1x, 2x and 3x that fits the window: 3x on a
 large monitor, 2x on a laptop, 1x on a phone.
@@ -162,7 +166,8 @@ Windows PowerShell); both rewrite only those two addresses, so running
   to the earlier round joystick, and the choice is remembered.
   Desktop and keyboard play are unchanged: the controls are not shown
   when the primary pointer is a mouse. Add the page to the Home Screen
-  for a full-screen shortcut.
+  for a full-screen shortcut. The tape download is "Download .tap" in
+  the top bar.
 
 ## 5. Nothing in the game changed
 
