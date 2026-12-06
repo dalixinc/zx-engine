@@ -66,6 +66,10 @@ inv_hurt:
 ; bomb, as before. Corrupts: AF, BC, DE, HL
 ;------------------------------------------------------------------------------
 inv_take_if:
+    IFDEF OX_SUPPLY
+        cp MSL_KIND_TANK - MSL_KIND_DOUBLE
+        jp z,ox_take            ; an oxygen tank (oxygen.asm)
+    ENDIF
         cp MSL_KIND_INV - MSL_KIND_DOUBLE
         jp nz,special_take
         ld a,1
@@ -141,7 +145,19 @@ msl_calls_set:
         or a
         jr nz,inv_set
         ld hl,missile_update
-inv_set: ld (fish_mv.msl_uc1 + 1),hl
+inv_set:
+    IFDEF OX_SUPPLY
+        ; Through a game the oxygen comes first, then the rest (oxygen.asm).
+      IFDEF AUTOPLAY
+        ld a,(demo_on)
+        or a
+        jr nz,inv_calls         ; the attract demo: no oxygen
+      ENDIF
+        ld (ox_next + 1),hl
+        ld hl,ox_tick
+inv_calls:
+    ENDIF
+        ld (fish_mv.msl_uc1 + 1),hl
         ld (fish_mv2.msl_uc2 + 1),hl
         ret
 
@@ -152,7 +168,11 @@ inv_set: ld (fish_mv.msl_uc1 + 1),hl
 ;------------------------------------------------------------------------------
 inv_build:
         ld hl,inv_glyph
+    IFDEF OX_SUPPLY
+        ld b,16                 ; and the oxygen tank's, after it
+    ELSE
         ld b,8
+    ENDIF
 inv_brow:
         ld a,(hl)
         inc hl
@@ -175,6 +195,17 @@ inv_glyph:
         db %10001111  ; #...####
         db %01111110  ; .######.
         db %00000000  ; ........
+    IFDEF OX_SUPPLY
+; The oxygen tank (oxygen.asm): a diver's cylinder, its valve on top.
+        db %00011000  ; ...##...
+        db %00111100  ; ..####..
+        db %01111110  ; .######.
+        db %01011110  ; .#.####.
+        db %01011110  ; .#.####.
+        db %01011110  ; .#.####.
+        db %01111110  ; .######.
+        db %00111100  ; ..####..
+    ENDIF
 
         ASSERT ({step_skip.beat} & $FF) == $2A, "the heartbeat does not start LD HL,(nn): level_style's fixed border goes over it"
 

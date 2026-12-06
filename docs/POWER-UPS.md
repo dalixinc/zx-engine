@@ -38,6 +38,17 @@ at once.
     the last second and a half; then the bubble's falling jingle
     plays. Its clock stops under a level's banner. It is never carried,
     so it has no cell on row 1 (`src/atlantis/invincible.asm`).
+  - **The oxygen tank** (Atlantis) is not rolled: one comes every
+    `CFG_TANK_EVERY` seconds (30) of play, as soon as the slot is free.
+    It doesn't sink: it appears on the bottom near him, just above the
+    weed, and lies there `CFG_TANK_STAY` seconds (8). Taking it fills
+    his oxygen again (`CFG_OX_TIME`, 45 seconds, a full tank;
+    he has one at each level's start and each new life). Its clock is
+    the oxygen's, which runs only while play moves, so it stands still
+    under a level's banner. A tank he leaves goes, and the next comes
+    at its time. It replaces whatever the slot's next turn had rolled.
+    Empty, he drowns: a hit, as the black ground is, so the pill holds
+    it off while it lasts (`src/atlantis/oxygen.asm`).
   - Each plays a short rising jingle.
 
 ## How it costs so little

@@ -400,6 +400,9 @@ level_enter:
     IFDEF PROGRESS_BAR
         call bar_level          ; the bar starts empty (bar.asm); HL kept
     ENDIF
+    IFDEF OX_SUPPLY
+        call ox_fill            ; a full tank (oxygen.asm); HL kept
+    ENDIF
         ld (level_row),hl
         ld de,level_next
         ld a,(de)

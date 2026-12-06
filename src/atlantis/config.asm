@@ -216,6 +216,18 @@ CFG_INV_TIME         equ 8       ; seconds
 CFG_INV_WARN         equ 75      ; the blink before the end, 1/50 seconds
 CFG_INV_BORDER       equ MAGENTA
 CFG_FALL_INV_INK     equ MAGENTA ; the falling pill's ink
+; The oxygen supply (oxygen.asm): a full tank lasts CFG_OX_TIME seconds,
+; and he has one at each level's start and each new life. A tank appears
+; on the bottom every CFG_TANK_EVERY seconds of play, lies there
+; CFG_TANK_STAY seconds, and fills him up; empty, he drowns. The gauge on row 0 is CFG_OX_INK, CFG_OX_LOW_INK for the last
+; CFG_OX_LOW seconds. Dale's to tune.
+CFG_OX_TIME          equ 45      ; seconds a full tank lasts (2 to 326)
+CFG_TANK_EVERY       equ 30      ; seconds from one tank to the next
+CFG_TANK_STAY        equ 8       ; seconds a tank lies on the bottom (1 to 40)
+CFG_OX_LOW           equ 10      ; seconds left when the gauge turns red
+CFG_OX_INK           equ YELLOW
+CFG_OX_LOW_INK       equ RED
+CFG_FALL_TANK_INK    equ CYAN    ; the falling tank's ink
 CFG_POWER_SPEED      equ 160     ; it sinks this many 256ths of a pixel a 1/50
                                  ; second: 160 is 31 pixels a second, slower than
                                  ; the diver's 50, so he can catch one up (1-255)

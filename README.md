@@ -161,6 +161,17 @@ The border turns magenta while it lasts and blinks for the last second
 and a half, and the double shot's falling jingle says it is over. Its
 time stands still under a level's banner
 (`src/atlantis/invincible.asm`; `CFG_INV_*` in `config.asm`).
+The diver's oxygen runs down as he plays: the gauge after O2 at the
+right of the top row empties from the right, and turns red for the last
+10 seconds. A full tank lasts 45 seconds, and he gets one at the start
+of every level and with every new life. If it runs out, he drowns and
+loses a life. Every 30 seconds, as regular as a clock, an oxygen tank,
+a small cyan cylinder, appears on the bottom near him, just above the
+weed, and lies there for 8 seconds; touch it and the tank is full
+again. One he leaves is gone, and the next comes at its time. The
+oxygen stands still under a level's banner, and the attract demo
+doesn't use it (`src/atlantis/oxygen.asm`; `CFG_OX_*` and
+`CFG_TANK_EVERY` in `config.asm`).
 Rarer still, from level 5, a special bomb: he carries one at a time
 (its picture shows on row 1, left of the bubble's cell; a new one
 replaces it) and sets it off with B: the border flashes in its colour
@@ -179,7 +190,7 @@ are on row 1, beside the hearts. Each level has a target, and each is
 longer than the last. Along the top row, above the score, a thin
 bar after the word DONE fills from the left, in the level's border
 colour, as the level's points come in (`src/atlantis/bar.asm`); when it
-reaches the right-hand edge, the level is done, and the next level's
+reaches its end, just left of the oxygen gauge, the level is done, and the next level's
 bar drains away to start again. Reaching it puts up a big "LEVEL n" banner, plays
 a jingle, and the game stands still while the banner is up: nothing
 moves, fires, hits or scores, and nothing shows through the banner, so
@@ -269,6 +280,7 @@ src/atlantis/score.asm   the score, the levels, the line on row 1, the banner
 src/atlantis/bar.asm     the level's progress bar on row 0
 src/atlantis/freeze.asm  play stands still while a level's banner is up
 src/atlantis/invincible.asm  the invincibility pill: a few seconds of no harm
+src/atlantis/oxygen.asm  the oxygen supply: its gauge, its clock and the tanks
 src/atlantis/codes.asm   the level codes: table, showing one, checking one typed
 src/atlantis/preshift.asm the fish's and both bombs' pictures, shifted at start-up
 src/atlantis/bss.asm     the buffers that start empty, at $F300, not on the tape
