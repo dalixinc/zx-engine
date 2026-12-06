@@ -109,6 +109,12 @@
         DEFINE INV_PILL
     ENDIF
     ENDIF
+        ; The oxygen supply (oxygen.asm): it runs down, tanks drop at
+        ; regular times, and empty he drowns. Atlantis with the pill,
+        ; whose clock and power-up code it shares.
+    IFDEF INV_PILL
+        DEFINE OX_SUPPLY
+    ENDIF
         ; The level's progress bar on row 0 (bar.asm): not the soak,
         ; whose script checks row 0 is plain water (the stat line's row
         ; in test builds). The measurements run it. Trigon's is in the
@@ -1182,6 +1188,9 @@ wheel_first:    db 0
     IFDEF BANNER_FREEZE
         INCLUDE "freeze.asm"     ; play stops under a level's banner (FREEZE_CODE, below)
         INCLUDE "invincible.asm" ; the invincibility pill (INV_CODE, below)
+    IFDEF OX_SUPPLY
+        INCLUDE "oxygen.asm"     ; the oxygen supply (OX_CODE, below)
+    ENDIF
     ENDIF
         COLD
         INCLUDE "codes.asm"      ; before LEVEL_CODES is used
@@ -1330,6 +1339,9 @@ data_start:
     ENDIF
     IFDEF INV_PILL
         INV_CODE                ; the invincibility pill (invincible.asm)
+    ENDIF
+    IFDEF OX_SUPPLY
+        OX_CODE                 ; the oxygen supply (oxygen.asm)
     ENDIF
     IFDEF ENEMY_DIVER
         ED_DATA                 ; the enemy diver's tables (src/trigon/ediver.asm)

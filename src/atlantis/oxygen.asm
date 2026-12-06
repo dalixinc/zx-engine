@@ -1,0 +1,278 @@
+;==============================================================================
+; oxygen.asm - the oxygen supply (Atlantis only: OX_SUPPLY)
+;
+; His oxygen runs down while he plays, and if it runs out he drowns. A
+; full tank lasts CFG_OX_TIME seconds, and he has a full one at the start
+; of every level and with every new life. Oxygen tanks drop at regular
+; times, not at random: one every CFG_TANK_EVERY seconds, in the missile's
+; slot like the power-ups (MSL_KIND_TANK, after the pill), sinking near
+; him; taking one fills him up again. A tank that sinks to the weed is
+; gone, and the next one comes at its time.
+;
+; THE GAUGE is on row 0, right of the level's bar, which is shorter in
+; Atlantis for it: the word O2 in cell OX_COL - 1, in the water's white
+; as DONE is, then a tube OX_CELLS wide on the bar's lines 2 to 5. Its
+; top and bottom lines are always drawn; lines 3 and 4 hold what is left,
+; from the left, in CFG_OX_INK, and in CFG_OX_LOW_INK for the last
+; CFG_OX_LOW seconds (ox_attrs, when it crosses and on a refill).
+;
+;   row 0   DONE ━━━━━━━━━━━━━━━━         O2 ▭▭▭▭▭▭▬▬▬▬▬
+;
+; ITS CLOCK: through a game (not the attract demo, which can't take
+; tanks), main_loop's two missile_update calls come to ox_tick first
+; (msl_calls_set, invincible.asm, points them here and writes the rest
+; of the chain into ox_next). Most 1/50 seconds it only counts ox_frac
+; down: about 40 T-states. Every OX_PX_TICKS it takes a pixel off the
+; gauge, counts the tank's time, and on the last pixel sets diver_touch,
+; so main_loop's ground check makes it a hit like the black ground (the
+; pill's no-hit holds it off while it lasts). Moves don't run under a
+; level's banner, in the quake or while he dies, so his oxygen keeps
+; then.
+;
+; THE DRAWING: when the gauge on the screen (ox_shown) is not what is
+; left (ox_px), ox_behind points ox_tick's first jump at ox_draw, which
+; redraws one cell a 1/50 second (two bytes) until they agree, so a
+; refill rises over a few steps and no step pays for the whole gauge. It
+; waits on a step whose level bar has news (HUD_BAR), so the two never
+; fall in one frame. Nothing else draws on row 0 there: no sprite
+; reaches it.
+;
+; WHERE IT LIVES: all in the data block (OX_CODE, expanded by main.asm),
+; its numbers in bss.asm. Elsewhere only calls: ox_fill from level_enter
+; and death_end, ox_start from bar_start (a new game's screen), and the
+; tank's take from inv_take_if.
+;==============================================================================
+
+OX_COL          equ 24                  ; the gauge's first cell; O2 is the one before
+OX_CELLS        equ 32 - OX_COL         ; 8
+OX_PIXELS       equ OX_CELLS * 8        ; 64
+; 1/50 seconds a pixel of the gauge lasts, the tank's time in pixels, and
+; the pixels left when it turns CFG_OX_LOW_INK, all rounded.
+OX_PX_TICKS     equ (CFG_OX_TIME * 50 + OX_PIXELS / 2) / OX_PIXELS
+OX_TANK_PX      equ (CFG_TANK_EVERY * 50 + OX_PX_TICKS / 2) / OX_PX_TICKS
+OX_LOW_PX       equ (CFG_OX_LOW * 50 + OX_PX_TICKS / 2) / OX_PX_TICKS
+OX_ATTR         equ CFG_OX_INK | SEA
+OX_LOW_ATTR     equ CFG_OX_LOW_INK | SEA
+TANK_ATTR       equ CFG_FALL_TANK_INK | SEA
+
+        ASSERT OX_COL - 1 == BAR_COL + BAR_CELLS, "the O2 cell is just right of the bar (bar.asm's BAR_CELLS)"
+        ASSERT OX_PX_TICKS >= 1 && OX_PX_TICKS <= 255, "CFG_OX_TIME: 2 to 326 seconds"
+        ASSERT OX_TANK_PX >= 1 && OX_TANK_PX <= 255, "CFG_TANK_EVERY: from a second to 255 of the gauge's pixels"
+        ASSERT OX_LOW_PX >= 1 && OX_LOW_PX < OX_PIXELS, "CFG_OX_LOW: under CFG_OX_TIME"
+        ASSERT TANK_ATTR != WATER_ATTR, "the tank's ink is the water's (white)"
+        ASSERT OX_ATTR != WATER_ATTR && OX_LOW_ATTR != WATER_ATTR, "the gauge's ink is the water's (white)"
+
+        MACRO OX_CODE
+
+;------------------------------------------------------------------------------
+; ox_tick - main_loop's missile_update calls through a game, once a 1/50
+; second: the oxygen, then the rest of the chain (ox_next's operand).
+; Corrupts: AF, BC, DE, HL (as missile_update)
+;------------------------------------------------------------------------------
+ox_tick:
+        jp ox_quiet             ; ox_draw while the gauge is behind (ox_behind)
+ox_quiet:
+        ld hl,ox_frac
+        dec (hl)
+ox_next:
+        jp nz,missile_update    ; the rest: msl_calls_set writes it
+        ld (hl),OX_PX_TICKS
+        ; A pixel of oxygen is used.
+        ld hl,ox_px
+        ld a,(hl)
+        or a
+        jr z,ox_drown
+        dec (hl)
+        ld a,(hl)
+        cp OX_LOW_PX - 1
+        call z,ox_attrs         ; low: the gauge's colour
+        call ox_behind
+        jr ox_tank_time
+ox_drown:
+        inc a
+        ld (diver_touch),a      ; none left: a hit, as the black ground is
+ox_tank_time:
+        ld hl,ox_tank
+        dec (hl)
+        jr nz,ox_tank_wait
+        ld (hl),OX_TANK_PX
+        ld a,1
+        ld (ox_due),a           ; a tank's time
+ox_tank_wait:
+        ld a,(ox_due)
+        or a
+        jr z,ox_rest
+        ld a,(msl_phase)
+        or a
+        jr nz,ox_rest           ; the slot is busy: the next pixel
+        ld (ox_due),a
+        ld (msl_wait),a         ; the slot's turn at once (missile_or_power)
+        ld a,MSL_KIND_TANK
+        ld (msl_next),a
+ox_rest:
+        ld hl,(ox_next + 1)
+        jp (hl)
+
+;------------------------------------------------------------------------------
+; ox_draw - ox_tick's start while the gauge on the screen is behind: one
+; cell of it, towards what is left, then the tick. Corrupts: AF, BC, DE, HL
+;------------------------------------------------------------------------------
+ox_draw:
+        ld a,(hud_dirty)
+        bit HUD_BAR,a
+        jr nz,ox_quiet          ; the bar draws this step: the gauge waits
+        ld a,(ox_shown)
+        ld c,a
+        ld a,(ox_px)
+        sub c
+        jr z,ox_there
+        jr c,ox_less
+        ; More: the cell with the shown length's next pixel, filled up to
+        ; what is left or its end.
+        ld a,c
+        and $F8
+        ld d,a                  ; D = the cell's first pixel
+        add a,8
+        ld b,a
+        ld a,(ox_px)
+        cp b
+        jr c,ox_new
+        ld a,b
+        jr ox_new
+ox_less:
+        ; Less: the cell with the shown length's last pixel, emptied down
+        ; to what is left or its start.
+        ld a,c
+        dec a
+        and $F8
+        ld d,a
+        ld b,a
+        ld a,(ox_px)
+        cp b
+        jr nc,ox_new
+        ld a,b
+ox_new: ld (ox_shown),a
+        sub d                   ; its filled pixels, 0 to 8
+        ld b,a
+        inc b
+        xor a
+        jr ox_count
+ox_pixel:
+        scf
+        rra
+ox_count:
+        djnz ox_pixel           ; A = that many 1s from the left
+        ld e,a
+        ld a,d
+        rrca
+        rrca
+        rrca
+        add a,OX_COL
+        ld l,a
+        ld h,high (SCREEN + 3 * 256)
+        ld (hl),e               ; lines 3 and 4; 2 and 5 are the tube's
+        inc h
+        ld (hl),e
+        jp ox_quiet
+ox_there:
+        ld hl,ox_quiet
+        ld (ox_tick + 1),hl     ; nothing to draw
+        jp ox_quiet
+
+; ox_behind - the gauge is to be drawn again: ox_tick starts at ox_draw.
+; Corrupts: HL
+ox_behind:
+        ld hl,ox_draw
+        ld (ox_tick + 1),hl
+        ret
+
+;------------------------------------------------------------------------------
+; ox_attrs - the gauge's cells' colour: CFG_OX_INK, or CFG_OX_LOW_INK when
+; little is left. Corrupts: AF, B, HL
+;------------------------------------------------------------------------------
+ox_attrs:
+        ld a,(ox_px)
+        cp OX_LOW_PX
+        ld a,OX_ATTR
+        jr nc,ox_paint
+        ld a,OX_LOW_ATTR
+ox_paint:
+        ld hl,ATTRS + OX_COL
+        ld b,OX_CELLS
+ox_cell:
+        ld (hl),a
+        inc l
+        djnz ox_cell
+        ret
+
+;------------------------------------------------------------------------------
+; ox_fill - a full tank, and the next tank CFG_TANK_EVERY away: a new
+; level (level_enter, and each level a code skips) and a new life
+; (death_end). Corrupts: AF, B (HL kept: level_enter's row)
+;------------------------------------------------------------------------------
+ox_fill:
+        ld a,OX_TANK_PX
+        ld (ox_tank),a
+        xor a
+        ld (ox_due),a
+        ; fall through
+; ox_refill - a full tank (a tank taken, too). Corrupts: AF, B (HL kept)
+ox_refill:
+        push hl
+        ld a,OX_PIXELS
+        ld (ox_px),a
+        ld a,OX_PX_TICKS
+        ld (ox_frac),a
+        call ox_attrs
+        call ox_behind
+        pop hl
+        ret
+
+;------------------------------------------------------------------------------
+; ox_take - inv_take_if, a tank: full again, then the power-up's end.
+;------------------------------------------------------------------------------
+ox_take:
+        call ox_refill
+        jp power_done           ; gone, with the power-up's jingle
+
+;------------------------------------------------------------------------------
+; ox_start - a new game's screen (bar_start, after draw_scenery): O2 and
+; the full gauge, at once (the screen is new; nothing moves yet). The
+; attract demo shows it full and never uses it. Corrupts: AF, BC, DE, HL
+;------------------------------------------------------------------------------
+ox_start:
+        ld hl,ox_label
+        ld de,SCREEN + 1 * 256 + OX_COL - 1
+        ld b,6
+ox_word:
+        ld a,(hl)
+        ld (de),a
+        inc hl
+        inc d
+        djnz ox_word
+        ld h,high (SCREEN + 2 * 256)
+        ld c,4                  ; lines 2 to 5, all full
+ox_line:
+        ld l,OX_COL
+        ld b,OX_CELLS
+ox_byte:
+        ld (hl),$FF
+        inc l
+        djnz ox_byte
+        inc h
+        dec c
+        jr nz,ox_line
+        ld a,OX_PIXELS
+        ld (ox_shown),a
+        jp ox_attrs
+
+; O2, as DONE is drawn (bar.asm): six lines, the cell's first column clear.
+ox_label:
+        db %01110111            ; .###.###
+        db %01010001            ; .#.#...#
+        db %01010001            ; .#.#...#
+        db %01010111            ; .#.#.###
+        db %01010100            ; .#.#.#..
+        db %01110111            ; .###.###
+
+        ENDM

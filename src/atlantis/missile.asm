@@ -44,6 +44,8 @@ MSL_KIND_SUCTION equ 3          ; the special bombs (special.asm): carried,
 MSL_KIND_SHOVE  equ 4           ; then set off
 MSL_KIND_NUKE   equ 5
 MSL_KIND_INV    equ 6           ; the invincibility pill, Atlantis (invincible.asm)
+MSL_KIND_TANK   equ 7           ; an oxygen tank, Atlantis (oxygen.asm): never rolled,
+                                ; so not one of POWER_KINDS
 ; How many kinds the roll has: the nuke is left out when its level is 0.
     IFDEF INV_PILL
 POWER_KINDS     equ 6
@@ -958,6 +960,11 @@ POWER_PICS_BASE equ POWER_PICS - 16
 ink_tab:        db 0, HEART_ATTR, 0, SUCTION_ATTR, SHOVE_ATTR, NUKE_ATTR ; by MSL_KIND_*, 0 = white
     IFDEF INV_PILL
                 db INV_ATTR
+    ENDIF
+    IFDEF OX_SUPPLY
+                db TANK_ATTR
+        ASSERT (ink_tab & $FF) + MSL_KIND_TANK < 256, "ink_look adds the kind to the low byte"
+        ASSERT (POWER_PICS & $FF) + 16 * MSL_KIND_TANK <= 256, "the tank's picture crosses a page: missile_draw adds to the low byte"
     ENDIF
         ASSERT (ink_tab & $FF) + MSL_KIND_INV < 256, "ink_look adds the kind to the low byte"
 ink_cells:      dw 0            ; colour address of its top cell; high byte 0 = none

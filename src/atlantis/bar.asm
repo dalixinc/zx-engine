@@ -8,6 +8,9 @@
 ; column 3 to the right-hand edge, 232 pixels, filling from
 ; the left in the level's border colour as the level's points come in. It
 ; is full when the level is done; a new level drains it back to empty.
+; In Atlantis with the oxygen supply (OX_SUPPLY) the bar ends at cell
+; 22, 160 pixels: O2 and the oxygen gauge have cells 23 to 31
+; (oxygen.asm).
 ;
 ;   row 0   DONE ━━━━━━━━━━━━━━━━━━━━━━━                the level, two thirds done
 ;   row 1   SCORE 000420  LEVEL 3                ♥♥♥
@@ -56,7 +59,11 @@
 ;==============================================================================
 
 BAR_COL         equ 3                   ; the bar's first cell; DONE has 0 to 2
+    IFDEF OX_SUPPLY
+BAR_CELLS       equ 23 - BAR_COL        ; 20: O2 and the oxygen gauge have 23 to 31
+    ELSE
 BAR_CELLS       equ 32 - BAR_COL        ; 29
+    ENDIF
 BAR_PIXELS      equ BAR_CELLS * 8       ; 232
 BAR_LINE        equ SCREEN + 2 * 256    ; row 0's pixel line 2: the bar's top
 BAR_LINES       equ 4                   ; lines 2 to 5; 0, 1, 6 and 7 stay water
@@ -152,6 +159,9 @@ bar_start:
         inc d                   ; the next pixel line down
         djnz .line
         call bar_paint          ; the bar's cells: the level's colour
+    IFDEF OX_SUPPLY
+        call ox_start           ; O2 and its full gauge (oxygen.asm)
+    ENDIF
         xor a
         ld (bar_shown),a        ; empty on the screen
         ret

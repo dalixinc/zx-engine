@@ -128,6 +128,14 @@ bss_ptr = bss_ptr + (size?)
         BSS inv_on, 1                   ; 1 while a pill keeps him from harm
         BSS inv_left, 2                 ; 1/50 seconds of it left
     ENDIF
+    IFDEF OX_SUPPLY
+        ; The oxygen supply (oxygen.asm). Last, so Trigon's list is unchanged.
+        BSS ox_frac, 1                  ; 1/50 seconds to the gauge's next pixel
+        BSS ox_px, 1                    ; the oxygen left: the gauge's pixels, 0 to OX_PIXELS
+        BSS ox_shown, 1                 ; the gauge's length on the screen
+        BSS ox_tank, 1                  ; the gauge's pixels to the next tank's time
+        BSS ox_due, 1                   ; 1 = a tank's time has come; it waits for the slot
+    ENDIF
 
 BSS_END         equ bss_ptr
 BSS_LENGTH      equ BSS_END - BSS_START

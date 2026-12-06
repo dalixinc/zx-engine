@@ -270,6 +270,9 @@ death_step:
 ; The life is taken. Jumped to from main_loop, so game_over can be too.
 death_end:
         call death_reset        ; his draw back, the speed's own jumps
+    IFDEF OX_SUPPLY
+        call ox_fill            ; a new life: a full tank (oxygen.asm)
+    ENDIF
         ld a,DIVER_HIT_X        ; one column in from the left edge
         ld (diver_x),a
         ld a,(death_lift)
