@@ -224,7 +224,7 @@ CFG_FALL_INV_INK     equ MAGENTA ; the falling pill's ink
 CFG_OX_TIME          equ 45      ; seconds a full tank lasts (2 to 326)
 CFG_TANK_EVERY       equ 30      ; seconds from one tank to the next
 CFG_OX_LOW           equ 10      ; seconds left when the gauge turns red
-CFG_OX_INK           equ CYAN
+CFG_OX_INK           equ YELLOW
 CFG_OX_LOW_INK       equ RED
 CFG_FALL_TANK_INK    equ CYAN    ; the falling tank's ink
 CFG_POWER_SPEED      equ 160     ; it sinks this many 256ths of a pixel a 1/50
