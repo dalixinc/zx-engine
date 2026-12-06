@@ -11,8 +11,10 @@
 ; In Atlantis with the oxygen supply (OX_SUPPLY) the bar ends at cell
 ; 22, 160 pixels: O2 and the oxygen gauge have cells 23 to 31
 ; (oxygen.asm). It is drawn as the gauge is, a tube: its top and bottom
-; lines run its whole length from the start, and the points fill the
-; two lines between (BAR_FILL).
+; lines run its whole length from the start, the points fill the two
+; lines between (BAR_FILL), and a pixel at each end of those closes it
+; off (bar_move draws them with the first and last cells; a new game's
+; bar starts shown as full, so it drains across them at once).
 ;
 ;   row 0   DONE ━━━━━━━━━━━━━━━━━━━━━━━                the level, two thirds done
 ;   row 1   SCORE 000420  LEVEL 3                ♥♥♥
@@ -173,9 +175,13 @@ bar_start:
         call bar_paint          ; the bar's cells: the level's colour
     IFDEF OX_SUPPLY
         call ox_start           ; O2 and its full gauge (oxygen.asm)
+        ; Shown as full, so the first steps drain it across every cell:
+        ; nothing shows but the tube's ends, which each cell's draw puts in.
+        ld a,BAR_PIXELS
+    ELSE
+        xor a                   ; empty on the screen
     ENDIF
-        xor a
-        ld (bar_shown),a        ; empty on the screen
+        ld (bar_shown),a
         ret
 
 ; DONE, four letters four pixels wide, six tall, in row 0's cells 0 to 2
@@ -326,7 +332,21 @@ bar_move:
         rra
 .count: dec e
         jr nz,.pixel
-.put:   ld e,BAR_FILLS
+.put:
+    IFDEF OX_SUPPLY
+        ; The tube's ends: a pixel down the fill's lines at each end, so
+        ; it is closed off, full or empty.
+        ld e,a
+        ld a,l
+        cp BAR_COL
+        jr nz,.notl
+        set 7,e                 ; the first cell: its left pixel
+.notl:  cp BAR_COL + BAR_CELLS - 1
+        jr nz,.notr
+        set 0,e                 ; the last cell: its right pixel
+.notr:  ld a,e
+    ENDIF
+        ld e,BAR_FILLS
 .line:  ld (hl),a               ; the cell's lines, top down
         inc h
         dec e

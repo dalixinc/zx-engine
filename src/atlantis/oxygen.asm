@@ -14,9 +14,9 @@
 ; Atlantis for it: the word O2 in cell OX_COL - 1, in the water's white
 ; as DONE is, then a tube on the bar's lines 2 to 5 from OX_GAP pixels
 ; into cell OX_COL (a little water after O2) to the right edge. Its
-; top and bottom lines are always drawn; lines 3 and 4 hold what is left,
-; from the left, in CFG_OX_INK, and in CFG_OX_LOW_INK for the last
-; CFG_OX_LOW seconds (ox_attrs, when it crosses and on a refill).
+; top and bottom lines and its two ends are always drawn; lines 3 and 4
+; hold what is left between them, from the left, in CFG_OX_INK, and in
+; CFG_OX_LOW_INK for the last CFG_OX_LOW seconds (ox_attrs, when it crosses and on a refill).
 ;
 ;   row 0   DONE ━━━━━━━━━━━━━━━━         O2 ▭▭▭▭▭▭▬▬▬▬▬
 ;
@@ -59,6 +59,7 @@ OX_PIXELS       equ OX_CELLS * 8        ; 64: ox_px and ox_shown count from the 
 OX_GAP          equ 2                   ; water between O2 and the tube: never drawn, so
 OX_EMPTY        equ OX_GAP              ; ox_px at OX_EMPTY is none left
 OX_FIRST_MASK   equ $FF >> OX_GAP       ; the first cell's pixels past the gap
+OX_LEFT_END     equ $80 >> OX_GAP       ; the tube's left end, its first pixel
 ; 1/50 seconds a pixel of the gauge lasts, the tank's time in pixels, and
 ; ox_px when it turns CFG_OX_LOW_INK, all rounded.
 OX_PX_TICKS     equ (CFG_OX_TIME * 50 + (OX_PIXELS - OX_GAP) / 2) / (OX_PIXELS - OX_GAP)
@@ -185,11 +186,17 @@ ox_count:
         ld e,a
         ld a,d
         or a
-        jr nz,ox_put
+        jr nz,ox_later
         ld a,e
-        and OX_FIRST_MASK       ; the first cell: the gap after O2 stays water
+        and OX_FIRST_MASK       ; the first cell: the gap after O2 stays water,
+        or OX_LEFT_END          ; and the tube's left end is always there
         ld e,a
         xor a
+        jr ox_put
+ox_later:
+        cp OX_PIXELS - 8
+        jr nz,ox_put
+        set 0,e                 ; the last cell: the tube's right end
 ox_put:
         rrca
         rrca
