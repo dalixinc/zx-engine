@@ -102,11 +102,11 @@
     IFDEF POWERUPS
         DEFINE DOUBLE_SHOT
     ENDIF
-        ; The oxygen pill (oxygen.asm): a power-up that keeps him from
-        ; harm for a few seconds. Atlantis, with the power-ups.
+        ; The invincibility pill (invincible.asm): a power-up that keeps him
+        ; from harm for a few seconds. Atlantis, with the power-ups.
     IFDEF POWERUPS
     IFNDEF TRIGON
-        DEFINE O2_PILL
+        DEFINE INV_PILL
     ENDIF
     ENDIF
         ; The level's progress bar on row 0 (bar.asm): not the soak,
@@ -1181,7 +1181,7 @@ wheel_first:    db 0
     ENDIF
     IFDEF BANNER_FREEZE
         INCLUDE "freeze.asm"     ; play stops under a level's banner (FREEZE_CODE, below)
-        INCLUDE "oxygen.asm"     ; the oxygen pill (O2_CODE, below)
+        INCLUDE "invincible.asm" ; the invincibility pill (INV_CODE, below)
     ENDIF
         COLD
         INCLUDE "codes.asm"      ; before LEVEL_CODES is used
@@ -1328,8 +1328,8 @@ data_start:
     IFDEF BANNER_FREEZE
         FREEZE_CODE             ; play stops under a level's banner (freeze.asm)
     ENDIF
-    IFDEF O2_PILL
-        O2_CODE                 ; the oxygen pill (oxygen.asm)
+    IFDEF INV_PILL
+        INV_CODE                ; the invincibility pill (invincible.asm)
     ENDIF
     IFDEF ENEMY_DIVER
         ED_DATA                 ; the enemy diver's tables (src/trigon/ediver.asm)

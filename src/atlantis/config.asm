@@ -205,17 +205,17 @@ CFG_DOUBLE_LEVEL     equ 4       ; the double shot's bubble from this level
 CFG_PIRANHA_LEVEL    equ 6
 CFG_HEART_ODDS       equ 32      ; about one turn in 8
 CFG_DOUBLE_ODDS      equ 12      ; about one turn in 21
-; The oxygen pill (oxygen.asm): for CFG_O2_TIME seconds nothing hurts
-; him; bombs, fish and missiles pass through him and the black ground
-; holds him up. The border is CFG_O2_BORDER meanwhile, and blinks for
-; the last CFG_O2_WARN 1/50 seconds. Its clock stops under a level's
+; The invincibility pill (invincible.asm): for CFG_INV_TIME seconds
+; nothing hurts him; bombs, fish and missiles pass through him and the
+; black ground holds him up. The border is CFG_INV_BORDER meanwhile, and blinks for
+; the last CFG_INV_WARN 1/50 seconds. Its clock stops under a level's
 ; banner and in the quake.
-CFG_O2_LEVEL         equ 4       ; pills from this level
-CFG_O2_ODDS          equ 10      ; about one turn in 25
-CFG_O2_TIME          equ 8       ; seconds
-CFG_O2_WARN          equ 75      ; the blink before the end, 1/50 seconds
-CFG_O2_BORDER        equ MAGENTA
-CFG_FALL_O2_INK      equ MAGENTA ; the falling pill's ink
+CFG_INV_LEVEL        equ 4       ; pills from this level
+CFG_INV_ODDS         equ 10      ; about one turn in 25
+CFG_INV_TIME         equ 8       ; seconds
+CFG_INV_WARN         equ 75      ; the blink before the end, 1/50 seconds
+CFG_INV_BORDER       equ MAGENTA
+CFG_FALL_INV_INK     equ MAGENTA ; the falling pill's ink
 CFG_POWER_SPEED      equ 160     ; it sinks this many 256ths of a pixel a 1/50
                                  ; second: 160 is 31 pixels a second, slower than
                                  ; the diver's 50, so he can catch one up (1-255)
