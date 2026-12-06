@@ -39,7 +39,7 @@ at once.
     plays. Its clock stops under a level's banner. It is never carried,
     so it has no cell on row 1 (`src/atlantis/invincible.asm`).
   - **The oxygen tank** (Atlantis) is not rolled: one comes every
-    `CFG_TANK_EVERY` seconds (30) of play, as soon as the slot is free.
+    `CFG_TANK_EVERY` seconds (20) of play, as soon as the slot is free.
     It doesn't sink: it appears on the bottom near him, just above the
     weed, and lies there `CFG_TANK_STAY` seconds (8). Taking it fills
     his oxygen again (`CFG_OX_TIME`, 45 seconds, a full tank;

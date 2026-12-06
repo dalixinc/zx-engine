@@ -222,7 +222,7 @@ CFG_FALL_INV_INK     equ MAGENTA ; the falling pill's ink
 ; CFG_TANK_STAY seconds, and fills him up; empty, he drowns. The gauge on row 0 is CFG_OX_INK, CFG_OX_LOW_INK for the last
 ; CFG_OX_LOW seconds. Dale's to tune.
 CFG_OX_TIME          equ 45      ; seconds a full tank lasts (2 to 326)
-CFG_TANK_EVERY       equ 30      ; seconds from one tank to the next
+CFG_TANK_EVERY       equ 20      ; seconds from one tank to the next
 CFG_TANK_STAY        equ 8       ; seconds a tank lies on the bottom (1 to 40)
 CFG_OX_LOW           equ 10      ; seconds left when the gauge turns red
 CFG_OX_INK           equ YELLOW
