@@ -10,7 +10,9 @@
 ; is full when the level is done; a new level drains it back to empty.
 ; In Atlantis with the oxygen supply (OX_SUPPLY) the bar ends at cell
 ; 22, 160 pixels: O2 and the oxygen gauge have cells 23 to 31
-; (oxygen.asm).
+; (oxygen.asm). It is drawn as the gauge is, a tube: its top and bottom
+; lines run its whole length from the start, and the points fill the
+; two lines between (BAR_FILL).
 ;
 ;   row 0   DONE ━━━━━━━━━━━━━━━━━━━━━━━                the level, two thirds done
 ;   row 1   SCORE 000420  LEVEL 3                ♥♥♥
@@ -70,6 +72,16 @@ BAR_LINES       equ 4                   ; lines 2 to 5; 0, 1, 6 and 7 stay water
 WORD_LINE       equ SCREEN + 1 * 256    ; DONE: lines 1 to 6, a line taller
 WORD_LINES      equ 6                   ; than the bar at each end
 BAR_RUN         equ 8                   ; the most it moves in a step, in pixels
+    IFDEF OX_SUPPLY
+; Atlantis with the oxygen: drawn as the oxygen gauge is, a tube. Lines 2
+; and 5 run the bar's whole length from the start (ox_start), and the
+; level's points fill lines 3 and 4.
+BAR_FILL        equ BAR_LINE + 256      ; the fill's top line
+BAR_FILLS       equ 2
+    ELSE
+BAR_FILL        equ BAR_LINE            ; all four lines
+BAR_FILLS       equ BAR_LINES
+    ENDIF
     IFDEF TRIGON
 HUD_BAR         equ 4                   ; hud_dirty: the bar has news (the Lance has 3)
     ELSE
@@ -78,7 +90,7 @@ HUD_BAR         equ 3                   ; hud_dirty: the bar has news
 
         ASSERT BAR_PIXELS <= 255, "the bar's length is one byte"
         ASSERT BAR_PIXELS * 256 <= 65535, "bar_level divides a 16-bit number"
-        ASSERT (BAR_LINE & $FF) == 0 && (WORD_LINE & $FF) == 0, "bar_draw takes the cell's column for the low byte"
+        ASSERT (BAR_LINE & $FF) == 0 && (WORD_LINE & $FF) == 0 && (BAR_FILL & $FF) == 0, "bar_draw takes the cell's column for the low byte"
         ASSERT BAR_RUN <= 8, "bar_draw's notes say a step redraws at most 2 cells"
 
         COLD
@@ -288,7 +300,7 @@ bar_move:
         rrca
         add a,BAR_COL
         ld l,a
-        ld h,high BAR_LINE      ; HL = its top line on the screen
+        ld h,high BAR_FILL      ; HL = its top line on the screen
         ld a,c
         dec a                   ; the longer length's last pixel
         rrca
@@ -314,12 +326,12 @@ bar_move:
         rra
 .count: dec e
         jr nz,.pixel
-.put:   ld e,BAR_LINES
-.line:  ld (hl),a               ; the cell's six lines, top down
+.put:   ld e,BAR_FILLS
+.line:  ld (hl),a               ; the cell's lines, top down
         inc h
         dec e
         jr nz,.line
-        ld h,high BAR_LINE
+        ld h,high BAR_FILL
         ld a,l
         cp c
         ret z                   ; that was the last
