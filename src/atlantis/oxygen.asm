@@ -291,9 +291,25 @@ ox_byte:
         inc h
         dec c
         jr nz,ox_line
+        ; The level bar's tube (bar.asm): its top and bottom lines, the
+        ; bar's whole length; the points fill the lines between.
+        ld hl,BAR_LINE + BAR_COL
+        call ox_rule
+        ld hl,BAR_LINE + 3 * 256 + BAR_COL
+        call ox_rule
         ld a,OX_PIXELS
         ld (ox_shown),a
         jp ox_attrs
+
+; ox_rule - a line of the level bar's tube from HL, BAR_CELLS long.
+; Corrupts: B, HL
+ox_rule:
+        ld b,BAR_CELLS
+ox_rule_byte:
+        ld (hl),$FF
+        inc l
+        djnz ox_rule_byte
+        ret
 
 ;------------------------------------------------------------------------------
 ; ox_appear - ink_if's start. A power-up that has just appeared (still at
