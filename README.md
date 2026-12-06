@@ -165,7 +165,7 @@ The diver's oxygen runs down as he plays: the gauge after O2 at the
 right of the top row empties from the right, and turns red for the last
 10 seconds. A full tank lasts 45 seconds, and he gets one at the start
 of every level and with every new life. If it runs out, he drowns and
-loses a life (an alarm sounds as the gauge turns red). Every 20 seconds, as regular as a clock, an oxygen tank,
+loses a life (an alarm trills over and over while the gauge is red). Every 20 seconds, as regular as a clock, an oxygen tank,
 a small cyan cylinder, appears on the bottom near him, just above the
 weed, and lies there for 8 seconds; touch it and the tank is full
 again. One he leaves is gone, and the next comes at its time. The

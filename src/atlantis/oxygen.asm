@@ -17,8 +17,8 @@
 ; top and bottom lines and its two ends are always drawn; lines 3 and 4
 ; hold what is left between them, from the left, in CFG_OX_INK, and in
 ; CFG_OX_LOW_INK for the last CFG_OX_LOW seconds (ox_attrs, when it
-; crosses and on a refill); as it turns, a short two-tone alarm plays
-; (ox_low, ox_alarm).
+; crosses and on a refill); meanwhile an alarm trills each time it loses
+; a pixel (ox_low, ox_alarm).
 ;
 ;   row 0   DONE ━━━━━━━━━━━━━━━━         O2 ▭▭▭▭▭▭▬▬▬▬▬
 ;
@@ -107,8 +107,8 @@ ox_next:
         jr z,ox_drown
         dec (hl)
         ld a,(hl)
-        cp OX_LOW_PX - 1
-        call z,ox_low           ; low: the alarm, and the gauge's colour
+        cp OX_LOW_PX
+        call c,ox_low           ; low: the alarm again, and the gauge's colour
         call ox_behind
         jr ox_tank_time
 ox_drown:
@@ -223,7 +223,10 @@ ox_behind:
         ret
 
 ;------------------------------------------------------------------------------
-; ox_low - the gauge turns CFG_OX_LOW_INK: the alarm, once, then its colour.
+; ox_low - each pixel of the gauge used while it is low (CFG_OX_LOW_INK):
+; the alarm's trill again, then the colour (painted again; the same after
+; the first). So it trills about every OX_PX_TICKS until he takes a tank
+; or drowns; a new sound meanwhile is cut short by the next trill.
 ; Corrupts: AF, BC, DE, HL
 ;------------------------------------------------------------------------------
 ox_low:
@@ -354,12 +357,6 @@ ox_speed:
 
         ASSERT {b power_sink + 3} == $C6 && {b power_sink + 4} == CFG_POWER_SPEED, "power_sink does not start LD A,(msl_pfrac) / ADD A,CFG_POWER_SPEED: ox_appear writes its speed"
 
-; The low-oxygen alarm (ox_low): two tones in turn, twice, about 1,300 Hz
-; and 870 Hz (sound.asm's tunes: half-periods in scanlines, then 1/50
-; seconds; the first note is counted down before it plays, so short).
-ox_alarm:
-        db 6, 6, 9, 6, 6, 6, 9, 6, 0
-
 ; O2, as DONE is drawn (bar.asm): six lines, the cell's first column clear.
 ox_label:
         db %01110111            ; .###.###
@@ -370,3 +367,14 @@ ox_label:
         db %01110111            ; .###.###
 
         ENDM
+
+; The low-oxygen alarm (ox_low): a fast, shrill trill between two high
+; tones, about 2,600 Hz and 1,950 Hz, 2/50 second each (sound.asm's tunes:
+; half-periods in scanlines, then 1/50 seconds; the first note is
+; counted down before it plays, so short). In the cold block: the data
+; block is full, and the player reads only a note's two bytes as it
+; starts one, not every frame.
+        COLD
+ox_alarm:
+        db 3, 2, 4, 2, 3, 2, 4, 2, 3, 2, 4, 2, 3, 2, 4, 2, 0
+        HOT
