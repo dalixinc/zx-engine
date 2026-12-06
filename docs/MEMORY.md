@@ -33,7 +33,7 @@ it, the **housekeeping** brief (PR #23).
 | `$F5A0-$F8FF` | the round fish's right-facing shifted pictures (`RFISH_HI`, 864, built at start-up, tape build only), up to `BSS_LIMIT` `$F900`, which the loader shares. The soak build keeps its title photograph at `$F600-$F8FF` (`SOAK_TITLE`) instead |
 | `$FA00-$FB7F` | row table |
 | `$FB80-$FC7F` | the seabed's sloped column tops (`SLOPE_GROUND`, `SLOPE_SAND`, built at start-up by `slope_build`) |
-| `$FC80-$FCCF` | the sinking power-ups' masked pictures (`POWER_PICS`, 16 a kind, built at start-up by `power_build` from row 1's cells); Atlantis's run to `$FCDF` (the oxygen pill) |
+| `$FC80-$FCCF` | the sinking power-ups' masked pictures (`POWER_PICS`, 16 a kind, built at start-up by `power_build` from row 1's cells); Atlantis's run to `$FCDF` (the invincibility pill) |
 | `$FCD0-$FD7C` | Trigon: code (the progress bar's once-a-level work, the belt's), copied up at start-up (`GAPBUF`, `TRIGON_PB`), up to the stack's room. Free in Atlantis and Finale |
 | `$FDFC` down | stack (`STACK_NEED`, 128 bytes, is kept clear above the slope tables) |
 | `$FDFD`, `$FE00-$FF00` | `JP isr`, IM2 table |

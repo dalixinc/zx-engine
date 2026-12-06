@@ -170,10 +170,10 @@ sp_tick:
 ; msl_calls_set - main_loop's two missile_update calls (.msl_uc1, .msl_uc2)
 ; to sp_tick while a bomb moves things, else to double_tick while the
 ; double shot lasts, else to missile_update itself. Corrupts: AF, HL
-; (With the oxygen pill it is oxygen.asm's, in the data block, which has
-; the pill's clock too.)
+; (With the invincibility pill it is invincible.asm's, in the data block,
+; which has the pill's clock too.)
 ;------------------------------------------------------------------------------
-    IFNDEF O2_PILL
+    IFNDEF INV_PILL
 msl_calls_set:
         ld hl,sp_tick
         ld a,(sp_left)
@@ -566,8 +566,8 @@ special_reset:
         xor a
         ld (sp_held),a
         ld (sp_left),a
-    IFDEF O2_PILL
-        ld (o2_on),a            ; and no pill (torpedo_reset sets the calls)
+    IFDEF INV_PILL
+        ld (inv_on),a           ; and no pill (torpedo_reset sets the calls)
     ENDIF
         ld hl,chords_poll
         jp sp_chords
@@ -577,12 +577,12 @@ special_reset:
 ; row 1's cells, at start-up: mask then ink a row, the mask the ink's
 ; complement, as missile_draw reads them. Corrupts: AF, B, DE, HL
 ;------------------------------------------------------------------------------
-; The oxygen pill has no cell on row 1 (the UDG area is full): its
-; picture follows from the data block (o2_build).
+; The invincibility pill has no cell on row 1 (the UDG area is full): its
+; picture follows from the data block (inv_build).
 power_build:
         ld hl,lives_heart
         ld de,POWER_PICS
-    IFDEF O2_PILL
+    IFDEF INV_PILL
         ld b,MSL_KIND_NUKE * 8
     ELSE
         ld b,POWER_KINDS * 8
@@ -596,8 +596,8 @@ power_build:
         ld (de),a
         inc de
         djnz .row
-    IFDEF O2_PILL
-        jp o2_build             ; DE = the pill's place, next
+    IFDEF INV_PILL
+        jp inv_build            ; DE = the pill's place, next
     ELSE
         ret
     ENDIF
