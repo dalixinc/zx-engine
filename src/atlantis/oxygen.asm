@@ -5,7 +5,9 @@
 ; full tank lasts CFG_OX_TIME seconds, and he has a full one at the start
 ; of every level and with every new life. Oxygen tanks drop at regular
 ; times, not at random: one every CFG_TANK_EVERY seconds, in the missile's
-; slot like the power-ups (MSL_KIND_TANK, after the pill). It doesn't sink
+; slot like the power-ups (MSL_KIND_TANK, after the pill), and one more
+; the moment the gauge turns red and the alarm starts: his last chance
+; (ox_low). It doesn't sink
 ; from the top: it appears on the bottom near him, just above the weed,
 ; and lies there CFG_TANK_STAY seconds (ox_appear); taking one fills him
 ; up again. One he leaves is gone, and the next comes at its time.
@@ -224,12 +226,19 @@ ox_behind:
 
 ;------------------------------------------------------------------------------
 ; ox_low - each pixel of the gauge used while it is low (CFG_OX_LOW_INK):
-; the alarm's trill again, then the colour (painted again; the same after
+; on the first, a tank is sent (ox_due); each time, the alarm's trill
+; again, then the colour (painted again; the same after
 ; the first). So it trills about every OX_PX_TICKS until he takes a tank
 ; or drowns; a new sound meanwhile is cut short by the next trill.
 ; Corrupts: AF, BC, DE, HL
 ;------------------------------------------------------------------------------
 ox_low:
+        ; In: A = ox_px. The first red pixel: his last chance, a tank at
+        ; once (as soon as the slot is free), whatever the tank's clock says.
+        cp OX_LOW_PX - 1
+        jr nz,ox_trill
+        ld (ox_due),a           ; not 0: OX_LOW_PX > OX_EMPTY >= 1
+ox_trill:
     IFNDEF NO_SOUND
         ld hl,ox_alarm
         call snd_tune_start
